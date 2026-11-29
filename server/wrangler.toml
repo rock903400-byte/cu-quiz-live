@@ -1,0 +1,16 @@
+# 房間服務（Durable Object）。沒有對外網址，只給 Pages 網站透過綁定使用。
+# 部署：npx wrangler deploy -c server/wrangler.toml（在 repo 資料夾執行）
+name = "cu-quiz-live-rooms"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "QuizRoom"
+
+# 免費方案只能用 SQLite 版的 Durable Object
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuizRoom"]

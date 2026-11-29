@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>儲互社研習搶答</title>
+<meta name="description" content="大螢幕出題、手機搶答，每題看排名。">
+<meta property="og:title" content="儲互社研習搶答">
+<meta property="og:description" content="大螢幕出題、手機搶答，每題看排名。">
+<meta property="og:image" content="https://cu-quiz-live.pages.dev/assets_art/og_cover.jpg">
+<meta name="theme-color" content="#0b1a2e">
+<link rel="icon" href="assets_art/laifu_dog.webp" type="image/webp">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+    color: #f8fafc; background: #0b1a2e; -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; cursor: pointer; }
+  .hide { display: none !important; }
+  .btn {
+    border: 0; border-radius: 0.7em; padding: 0.6em 1.2em; font-weight: 800; color: #1c1917;
+    background: linear-gradient(180deg, #fde68a, #fbbf24); box-shadow: 0 0.25em 0 #b45309;
+  }
+  .btn:active { transform: translateY(0.12em); box-shadow: 0 0.1em 0 #b45309; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.ghost { background: #334155; color: #e2e8f0; box-shadow: 0 0.2em 0 #0f172a; }
+  .btn.big { font-size: 1.25em; padding: 0.7em 1.4em; }
+  .lab { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 900; color: #fff; flex: none; }
+  .lab0 { background: #dc2626; } .lab1 { background: #2563eb; } .lab2 { background: #d97706; }
+  .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; background: #64748b; vertical-align: middle; }
+  .dot.on { background: #22c55e; } .dot.wait { background: #f59e0b; } .dot.off { background: #ef4444; }
+
+  /* =================== 大螢幕（講師） =================== */
+  html.host-root { font-size: min(1.25vw, 2.2vh); }
+  body.host {
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 0%, #1e3a5f 0%, #0b1a2e 60%, #050d18 100%);
+  }
+  body.host::before {
+    content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: url("assets_art/bg_hall.webp") center/cover no-repeat;
+    opacity: 0.13; pointer-events: none;
+  }
+  #host { position: relative; height: 100vh; display: flex; flex-direction: column; }
+  .h-top {
+    display: flex; align-items: center; gap: 1em; padding: 0.55em 1.2em; background: rgba(2, 6, 23, 0.55);
+    border-bottom: 1px solid rgba(251, 191, 36, 0.25); font-size: 1em;
+  }
+  .h-brand { font-weight: 900; color: #fde68a; letter-spacing: 0.05em; }
+  .h-top .sp { flex: 1; }
+  .h-top .pill { background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; border-radius: 99em; padding: 0.25em 0.8em; font-weight: 800; }
+  .h-top .pill b { color: #fde68a; }
+  .h-top button.tb { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5em; padding: 0.3em 0.7em; font-weight: 800; }
+  .h-top button.tb.arm { background: #b91c1c; color: #fff; }
+  #hMain { flex: 1; min-height: 0; position: relative; padding: 1.2em 1.6em; display: flex; flex-direction: column; }
+  .h-msg { margin: auto; font-size: 1.8em; font-weight: 800; color: #e2e8f0; text-align: center; }
+
+  .h-lobby { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2em; align-items: stretch; }
+  .h-join { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1em; }
+  .h-qr { background: #fff; border-radius: 1em; padding: 0.6em; box-shadow: 0 0 2.5em rgba(251, 191, 36, 0.35); }
+  .h-qr svg { display: block; width: min(30vw, 54vh); height: min(30vw, 54vh); }
+  .h-code { font-size: 1.5em; font-weight: 900; }
+  .h-code b { color: #fde68a; font-size: 1.6em; letter-spacing: 0.15em; margin-left: 0.2em; }
+  .h-steps { font-size: 1.15em; line-height: 1.6; margin: 0; padding-left: 1.4em; color: #e2e8f0; }
+  .h-steps b { color: #fde68a; }
+  .h-side { display: flex; flex-direction: column; gap: 0.9em; min-height: 0; }
+  .h-box { background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-radius: 0.9em; padding: 0.8em 1em; }
+  .h-box h3 { margin: 0 0 0.5em; font-size: 1.05em; color: #fde68a; }
+  .h-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em 0.8em; }
+  .h-stages label { display: flex; align-items: center; gap: 0.45em; font-size: 0.92em; cursor: pointer; }
+  .h-stages input, .h-secs input { width: 1.1em; height: 1.1em; accent-color: #fbbf24; }
+  .h-stages .n { color: #94a3b8; margin-left: auto; white-space: nowrap; }
+  .h-secs { display: flex; gap: 1.4em; font-size: 1em; }
+  .h-secs label { display: flex; align-items: center; gap: 0.4em; cursor: pointer; }
+  .h-people { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .h-people h3 b { font-size: 1.3em; }
+  #hChips { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.35em; }
+  .chip { background: #1e293b; border: 1px solid #475569; border-radius: 99em; padding: 0.15em 0.7em; font-size: 0.95em; font-weight: 700; }
+  .chip.off { opacity: 0.4; }
+  .chip.new { animation: pop 0.5s ease-out; }
+  @keyframes pop { 0% { transform: scale(0.4); background: #fbbf24; color: #1c1917; } 100% { transform: scale(1); } }
+
+  .h-q { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.9em; }
+  .h-qhead { display: flex; align-items: center; gap: 1em; font-size: 1.05em; font-weight: 800; color: #cbd5e1; }
+  .h-qhead .num { color: #fde68a; font-size: 1.25em; }
+  .h-qhead .sp { flex: 1; }
+  .h-qhead .left { background: #7f1d1d; color: #fecaca; border-radius: 99em; padding: 0.15em 0.8em; }
+  .h-qmain { display: flex; align-items: center; gap: 1.2em; min-height: 0; }
+  .h-boss { width: 7.5em; height: 7.5em; object-fit: cover; border-radius: 0.9em; border: 0.15em solid #fbbf24; flex: none; background: #1e293b; }
+  .h-qtext { font-size: 2.5em; font-weight: 900; line-height: 1.35; color: #fff; text-shadow: 0 0.06em 0.2em rgba(0, 0, 0, 0.6); }
+  .h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1em; }
+  .h-card {
+    position: relative; background: linear-gradient(180deg, #fffdf5, #f1e9d2); color: #1c1917; border-radius: 1em;
+    padding: 0.9em 1em 1em; border: 0.2em solid #a16207; display: flex; flex-direction: column; gap: 0.45em;
+    transition: opacity 0.3s, transform 0.3s, filter 0.3s;
+  }
+  .h-card .hd { display: flex; align-items: center; gap: 0.5em; }
+  .h-card .lab { width: 1.9em; height: 1.9em; font-size: 1.25em; }
+  .h-card .nm { font-size: 1.3em; font-weight: 900; line-height: 1.3; }
+  .h-card .ds { font-size: 1.2em; line-height: 1.45; color: #3f3a33; }
+  .h-card .rv { display: none; font-size: 1em; font-weight: 800; }
+  .h-card .cnt { display: none; align-items: center; gap: 0.5em; font-weight: 900; font-size: 1.05em; }
+  .h-card .cnt .bar { flex: 1; height: 0.7em; background: #e7dfc8; border-radius: 99em; overflow: hidden; }
+  .h-card .cnt .bar i { display: block; height: 100%; width: 0; background: #64748b; border-radius: 99em; transition: width 0.8s ease-out; }
+  .h-q.reveal .h-card .rv, .h-q.reveal .h-card .cnt { display: flex; }
+  .h-q.reveal .h-card.ok { border-color: #16a34a; box-shadow: 0 0 0 0.25em rgba(34, 197, 94, 0.55), 0 0 2em rgba(34, 197, 94, 0.5); transform: translateY(-0.2em); }
+  .h-q.reveal .h-card.ok .rv { color: #15803d; }
+  .h-q.reveal .h-card.ok .cnt .bar i { background: #16a34a; }
+  .h-q.reveal .h-card.ng { opacity: 0.62; filter: saturate(0.5); }
+  .h-q.reveal .h-card.ng .rv { color: #b91c1c; }
+  .h-q.reveal .h-qtext { font-size: 1.7em; }
+  .h-q.reveal .h-boss { width: 5em; height: 5em; }
+  .h-qfoot { margin-top: auto; display: flex; align-items: center; gap: 1.2em; }
+  .h-timer { flex: 1; position: relative; height: 1.8em; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 99em; overflow: hidden; }
+  .h-timer i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #22c55e, #fbbf24); border-radius: 99em; }
+  .h-timer i.low { background: linear-gradient(90deg, #ef4444, #f97316); }
+  .h-timer span { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1em; text-shadow: 0 0 0.3em #000; }
+  .h-ans { font-size: 1.25em; font-weight: 800; white-space: nowrap; }
+  .h-ans b { color: #fde68a; font-size: 1.3em; }
+  .h-ready {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(2, 6, 23, 0.55); font-size: 2.2em; font-weight: 900; color: #fde68a; pointer-events: none;
+  }
+  .h-ready b { font-size: 3em; color: #fff; }
+  .h-rvrow { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 1.1em; min-height: 0; flex: 1; }
+  .h-keys, .h-fast { background: rgba(15, 23, 42, 0.82); border: 1px solid #334155; border-radius: 0.9em; padding: 0.7em 1em; overflow: hidden; min-height: 0; }
+  .h-q:not(.reveal) .h-cards { flex: 1; min-height: 0; max-height: 24em; }
+  .h-q:not(.reveal) .h-card { justify-content: center; gap: 0.6em; }
+  .h-q:not(.reveal) .h-card .nm { font-size: 1.6em; }
+  .h-q:not(.reveal) .h-card .ds { font-size: 1.5em; }
+  .h-q.reveal .h-card { padding: 0.7em 0.9em 0.8em; gap: 0.35em; }
+  .h-q.reveal .h-card .nm { font-size: 1.15em; }
+  .h-q.reveal .h-card .ds { font-size: 1.02em; }
+  .h-keys h4, .h-fast h4 { margin: 0 0 0.4em; color: #fde68a; font-size: 1.1em; }
+  .h-keys ul { margin: 0; padding-left: 1.2em; font-size: 1.45em; line-height: 1.5; }
+  .h-fast ol { margin: 0; padding-left: 1.5em; font-size: 1.35em; line-height: 1.5; }
+  .h-fast li span { color: #94a3b8; margin-left: 0.4em; }
+  .h-fast .none { color: #94a3b8; font-size: 1.1em; }
+
+  .h-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.6em; }
+  .h-board h2 { margin: 0; font-size: 2em; color: #fde68a; text-align: center; }
+  .h-board .sub { text-align: center; color: #cbd5e1; font-size: 1.1em; }
+  .rows { display: flex; flex-direction: column; gap: 0.45em; width: min(70em, 100%); margin: 0 auto; }
+  .row {
+    display: grid; grid-template-columns: 3.2em 1fr 7em 7em; align-items: center; gap: 0.8em; padding: 0.45em 1em;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 0.7em; font-size: 1.35em; font-weight: 800;
+  }
+  .row .rk { font-size: 1.25em; text-align: center; }
+  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .ok { color: #86efac; text-align: right; }
+  .row .ms { color: #cbd5e1; text-align: right; font-weight: 700; }
+  .row.top1 { background: linear-gradient(90deg, rgba(251, 191, 36, 0.35), rgba(15, 23, 42, 0.85)); border-color: #fbbf24; }
+  .row.top2 { border-color: #cbd5e1; } .row.top3 { border-color: #d97706; }
+  .h-actions { display: flex; justify-content: flex-end; gap: 1em; margin-top: auto; }
+
+  .h-final { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 0.8em; }
+  .h-final h2 { margin: 0; font-size: 2.3em; color: #fde68a; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 1.2em; }
+  .pod { width: 13em; text-align: center; }
+  .pod .who { font-size: 1.6em; font-weight: 900; margin-bottom: 0.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pod .st { color: #cbd5e1; font-weight: 700; margin-bottom: 0.4em; }
+  .pod .blk { border-radius: 0.8em 0.8em 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 0.3em; font-size: 2.6em; font-weight: 900; }
+  .pod.p1 .blk { background: linear-gradient(180deg, #fde68a, #d97706); color: #78350f; }
+  .pod.p2 .blk { background: linear-gradient(180deg, #e2e8f0, #94a3b8); color: #1e293b; }
+  .pod.p3 .blk { background: linear-gradient(180deg, #fdba74, #c2410c); color: #431407; }
+  .pod.p1 .blk { height: 3.6em; }
+  .pod.p2 .blk { height: 2.7em; }
+  .pod.p3 .blk { height: 2.1em; }
+  .h-final .rows { width: min(60em, 100%); }
+  .h-final .row { font-size: 1.15em; padding: 0.3em 1em; }
+  .h-final .more { max-height: 26vh; overflow: auto; width: min(60em, 100%); }
+
+  .h-clear {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.5em;
+    background: rgba(2, 6, 23, 0.82); z-index: 5; cursor: pointer; animation: fadein 0.4s;
+  }
+  .h-clear img { width: 12em; height: 12em; object-fit: cover; border-radius: 1em; border: 0.2em solid #fbbf24; filter: grayscale(0.7) brightness(0.8); animation: shake 0.6s 0.2s; }
+  .h-clear .t1 { font-size: 3.2em; font-weight: 900; color: #fde68a; text-shadow: 0 0 0.5em rgba(251, 191, 36, 0.8); }
+  .h-clear .t2 { font-size: 1.5em; font-weight: 800; }
+  .h-clear .t3 { font-size: 1.6em; font-weight: 900; background: rgba(15, 23, 42, 0.9); border: 1px solid #fbbf24; border-radius: 0.6em; padding: 0.3em 0.9em; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-0.4em) rotate(-3deg); } 75% { transform: translateX(0.4em) rotate(3deg); } }
+
+  /* =================== 手機（專職） =================== */
+  html.player-root { font-size: 17px; }
+  html.player-root.fs-lg { font-size: 19.5px; }
+  body.player { background: linear-gradient(180deg, #13294b 0%, #0b1a2e 100%); min-height: 100%; }
+  #player { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .p-top {
+    display: flex; align-items: center; gap: 0.6em; padding: 0.5em 0.8em; padding-top: max(0.5em, env(safe-area-inset-top));
+    background: rgba(2, 6, 23, 0.55); font-size: 0.85em; font-weight: 700; color: #cbd5e1;
+  }
+  .p-top .me { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fde68a; }
+  .p-top button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5em; padding: 0.15em 0.55em; font-weight: 800; }
+  #pMain { flex: 1; display: flex; flex-direction: column; padding: 0.9em 0.9em max(0.9em, env(safe-area-inset-bottom)); position: relative; }
+  .p-center { margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.7em; }
+  .p-center h1 { margin: 0; font-size: 1.5em; color: #fde68a; }
+  .p-logo { width: 5.5em; height: 5.5em; border-radius: 50%; object-fit: cover; background: #fff; }
+  .p-room { font-size: 1.05em; font-weight: 800; }
+  .p-room b { color: #fde68a; font-size: 1.3em; letter-spacing: 0.1em; margin-left: 0.3em; }
+  .p-field { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 0.35em; }
+  .p-field label { font-weight: 800; }
+  .p-field input {
+    width: 100%; font: inherit; font-size: 1.2em; padding: 0.55em 0.7em; border-radius: 0.6em; border: 2px solid #475569;
+    background: #f8fafc; color: #0f172a;
+  }
+  .p-tip { font-size: 0.85em; color: #94a3b8; }
+  .p-msg { font-size: 1.05em; line-height: 1.6; color: #e2e8f0; }
+  .p-msg.err { color: #fecaca; }
+  .p-center .btn { width: 100%; }
+  .p-wait .ok { font-size: 3.2em; }
+  .p-wait .nm { font-size: 1.4em; font-weight: 900; color: #fde68a; }
+  .p-wait .cnt { color: #cbd5e1; }
+
+  .p-q { flex: 1; display: flex; flex-direction: column; gap: 0.6em; position: relative; }
+  .p-qhead { display: flex; align-items: center; font-weight: 800; color: #cbd5e1; font-size: 0.95em; }
+  .p-qhead .sp { flex: 1; }
+  .p-qhead .t { font-size: 1.5em; font-weight: 900; color: #fde68a; min-width: 2.2em; text-align: right; }
+  .p-qtext { font-size: 1.15em; font-weight: 900; line-height: 1.45; color: #fff; }
+  .p-cards { display: flex; flex-direction: column; gap: 0.55em; flex: 1; }
+  .p-card {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.25em; text-align: left; width: 100%;
+    background: linear-gradient(180deg, #fffdf5, #f1e9d2); color: #1c1917; border: 0.16em solid #a16207;
+    border-radius: 0.9em; padding: 0.55em 0.75em; min-height: 5.6em; transition: opacity 0.2s, transform 0.15s;
+  }
+  .p-card .hd { display: flex; align-items: center; gap: 0.45em; }
+  .p-card .lab { width: 1.75em; height: 1.75em; font-size: 1.05em; }
+  .p-card .nm { font-weight: 900; font-size: 1.1em; line-height: 1.3; }
+  .p-card .ds { font-size: 1.02em; line-height: 1.4; color: #3f3a33; }
+  .p-card:disabled { cursor: default; }
+  .p-card.dim { opacity: 0.35; }
+  .p-card.picked { border-color: #2563eb; box-shadow: 0 0 0 0.2em rgba(59, 130, 246, 0.6); transform: scale(1.01); }
+  .p-cards.locked .p-card:not(.picked) { opacity: 0.35; }
+  .p-bar { height: 0.55em; background: rgba(15, 23, 42, 0.9); border-radius: 99em; overflow: hidden; }
+  .p-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #fbbf24); }
+  .p-bar i.low { background: linear-gradient(90deg, #ef4444, #f97316); }
+  .p-status { min-height: 1.5em; text-align: center; font-weight: 800; color: #e2e8f0; }
+  .p-ready {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(11, 26, 46, 0.6); font-size: 1.6em; font-weight: 900; color: #fde68a; border-radius: 0.8em;
+  }
+  .p-ready b { font-size: 2.6em; color: #fff; }
+
+  .p-rv { flex: 1; display: flex; flex-direction: column; gap: 0.7em; }
+  .p-res { text-align: center; font-size: 1.6em; font-weight: 900; padding: 0.45em; border-radius: 0.8em; }
+  .p-res.ok { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 2px solid #16a34a; }
+  .p-res.ng { background: rgba(220, 38, 38, 0.2); color: #fecaca; border: 2px solid #dc2626; }
+  .p-res.none { background: rgba(100, 116, 139, 0.25); color: #e2e8f0; border: 2px solid #64748b; }
+  .p-res small { display: block; font-size: 0.55em; font-weight: 800; color: #e2e8f0; margin-top: 0.15em; }
+  .p-ans { background: #fffdf5; color: #1c1917; border-radius: 0.8em; padding: 0.6em 0.8em; border: 0.16em solid #16a34a; }
+  .p-ans .cap { font-size: 0.8em; font-weight: 800; color: #15803d; }
+  .p-ans .nm { font-weight: 900; font-size: 1.05em; margin: 0.15em 0; display: flex; align-items: center; gap: 0.4em; }
+  .p-ans .nm .lab { width: 1.6em; height: 1.6em; font-size: 0.9em; }
+  .p-ans .law { font-size: 0.85em; color: #57534e; }
+  .p-why { background: rgba(254, 243, 199, 0.95); color: #422006; border-radius: 0.8em; padding: 0.6em 0.8em; font-size: 0.95em; line-height: 1.5; }
+  .p-why b { display: block; margin-bottom: 0.15em; }
+  .p-rank { margin-top: auto; text-align: center; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 0.8em; padding: 0.6em; }
+  .p-rank .big { font-size: 1.5em; font-weight: 900; color: #fde68a; }
+  .p-rank .sm { color: #cbd5e1; font-size: 0.9em; margin-top: 0.15em; }
+  .p-hint { text-align: center; color: #94a3b8; font-size: 0.85em; }
+  .p-final .medal { font-size: 3.5em; }
+  .p-final .big { font-size: 2em; font-weight: 900; color: #fde68a; }
+  .p-final .top3 { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 0.8em; padding: 0.6em 0.9em; width: 100%; text-align: left; line-height: 1.8; font-weight: 800; }
+
+  /* 來福好友確認 */
+  .gate { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.88); padding: 1em; }
+  .gate.open { display: flex; }
+  .gate-box { width: min(24em, 100%); background: #fffdf5; color: #1c1917; border-radius: 1em; padding: 1.1em; text-align: center; display: flex; flex-direction: column; gap: 0.7em; align-items: center; }
+  .gate-box img { width: 4.5em; height: 4.5em; border-radius: 50%; object-fit: cover; }
+  .gate-box h2 { margin: 0; font-size: 1.2em; }
+  .gate-box .btn { width: 100%; display: block; text-decoration: none; text-align: center; }
+  .gate-box .lnk { background: none; border: 0; color: #2563eb; text-decoration: underline; font-size: 0.9em; }
+  .gate-box .hint { font-size: 0.85em; color: #57534e; line-height: 1.5; }
+  .gate-box .note { font-size: 0.9em; color: #b45309; font-weight: 800; }
+  .gate-box .qrw svg { width: 12em; height: 12em; display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div id="host" class="hide">
+  <div class="h-top">
+    <span class="h-brand">🐶 儲互社研習搶答</span>
+    <span class="pill">房號 <b id="hCode">----</b></span>
+    <span class="pill">👥 <b id="hOnlineTop">0</b> 人</span>
+    <span class="dot" id="hDot"></span>
+    <span class="sp"></span>
+    <button class="tb" id="hSound" type="button">🔊 聲音：開</button>
+    <button class="tb" id="hFull" type="button">⛶ 全螢幕</button>
+    <button class="tb" id="hEnd" type="button">🏁 結束</button>
+  </div>
+  <div id="hMain"><div class="h-msg">⏳ 準備中…</div></div>
+</div>
+
+<div id="player" class="hide">
+  <div class="p-top">
+    <span>房號 <b id="pCodeTop">----</b></span>
+    <span class="me" id="pMe"></span>
+    <span class="dot" id="pDot"></span>
+    <button type="button" id="pFont">字 大</button>
+  </div>
+  <div id="pMain"><div class="p-center"><div class="p-msg">⏳ 載入中…</div></div></div>
+</div>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <img src="assets_art/laifu_dog.webp" alt="">
+    <h2 id="gateTitle">🐶 先加來福好友，就能進場搶答！</h2>
+    <div id="gateStep" style="width:100%;display:flex;flex-direction:column;gap:0.6em;align-items:center;"></div>
+  </div>
+</div>
+
+<script src="js/qrcode.js"></script>
+<script src="data/quiz_data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = window.QUIZ_DATA;
+  var CFG = {
+    liffId: '',                                   // LINE 後台開好「研習搶答」入口後填上（見 AGENTS.md）
+    host: 'cu-quiz-live.pages.dev',               // 只在正式網址確認來福好友
+    addUrl: 'https://line.me/R/ti/p/@721byaqh',   // 來福（儲蓄互助社｜生活圈）
+    sdk: 'https://static.line-scdn.net/liff/edge/2/sdk.js'
+  };
+  var LABELS = ['甲', '乙', '丙'];
+
+  // ---------------- 小工具
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function sec1(ms) { return (Math.round((ms || 0) / 100) / 10).toFixed(1); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function randId(n) {
+    var a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', s = '', b = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    for (var i = 0; i < n; i++) s += a[b[i] % a.length];
+    return s;
+  }
+  function wsBase() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host; }
+  var clock = { off: 0 };
+  function snow() { return Date.now() + clock.off; }
+  function noteTime(t) { if (typeof t === 'number') clock.off = t - Date.now(); }
+  function labHtml(k) { return '<span class="lab lab' + k + '">' + LABELS[k] + '</span>'; }
+  // 內容太多就把字縮小，直到放得下（大螢幕不捲動）
+  function fitBox(el, minEm) {
+    if (!el) return;
+    el.style.fontSize = '';
+    var size = 1, guard = 0;
+    while (guard++ < 14 && el.scrollHeight > el.clientHeight + 1 && size > (minEm || 0.6)) {
+      size -= 0.05;
+      el.style.fontSize = size.toFixed(2) + 'em';
+    }
+  }
+
+  function getInfo(code) {
+    return fetch('/api/room/' + code + '/info', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  // QR code（SVG，留 4 格白邊）
+  function qrSvg(text) {
+    var q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    var n = q.getModuleCount(), m = 4, size = n + m * 2, d = '';
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (!q.isDark(r, c)) continue;
+        var run = 1;
+        while (c + run < n && q.isDark(r, c + run)) run++;
+        d += 'M' + (c + m) + ' ' + (r + m) + 'h' + run + 'v1h-' + run + 'z';
+        c += run - 1;
+      }
+    }
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  function joinUrl(code) {
+    if (CFG.liffId) return 'https://liff.line.me/' + CFG.liffId + '?room=' + code;
+    return location.origin + location.pathname + '?room=' + code;
+  }
+
+  // ---------------- 連線（斷線自動重連，每 20 秒 ping 一次）
+  function Conn(urlFn, onMsg, onState) {
+    var self = this;
+    self.ws = null; self.tries = 0; self.stopped = false; self.timer = null;
+    self.open = function () {
+      if (self.stopped) return;
+      if (self.ws && (self.ws.readyState === 0 || self.ws.readyState === 1)) return;
+      var ws;
+      try { ws = new WebSocket(urlFn()); } catch (e) { self.retry(); return; }
+      self.ws = ws;
+      onState('wait');
+      ws.onopen = function () { self.tries = 0; onState('open'); };
+      ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
+      ws.onclose = function () { if (self.ws === ws) self.ws = null; onState('closed'); self.retry(); };
+      ws.onerror = function () {};
+    };
+    self.retry = function () {
+      if (self.stopped) return;
+      clearTimeout(self.timer);
+      var wait = [300, 800, 1500, 2500, 4000][Math.min(self.tries, 4)];
+      self.tries++;
+      self.timer = setTimeout(self.open, wait);
+    };
+    self.send = function (obj) {
+      if (self.ws && self.ws.readyState === 1) { self.ws.send(JSON.stringify(obj)); return true; }
+      return false;
+    };
+    self.isOpen = function () { return !!(self.ws && self.ws.readyState === 1); };
+    self.close = function () { self.stopped = true; clearTimeout(self.timer); if (self.ws) { try { self.ws.close(); } catch (e) {} } };
+    setInterval(function () { if (self.ws && self.ws.readyState === 1) self.ws.send('{"t":"ping"}'); }, 20000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && !self.stopped && !(self.ws && self.ws.readyState <= 1)) { self.tries = 0; self.open(); }
+    });
+    window.addEventListener('online', function () { if (!self.stopped && !(self.ws && self.ws.readyState <= 1)) { self.tries = 0; self.open(); } });
+  }
+  function setDot(id, s) { var d = $(id); if (d) d.className = 'dot ' + (s === 'open' ? 'on' : s === 'wait' ? 'wait' : 'off'); }
+
+  var params = new URLSearchParams(location.search);
+  var liffState = params.get('liff.state');
+  var stateRoom = '';
+  if (liffState) { try { stateRoom = new URLSearchParams(liffState.replace(/^[^?]*\?/, '')).get('room') || ''; } catch (e) {} }
+  var MODE = params.has('host') ? 'host' : 'player';
+  var ROOM = String(params.get('room') || stateRoom || '').replace(/\D/g, '').slice(0, 4);
+
+  // =====================================================================
+  //  大螢幕（講師）
+  // =====================================================================
+  var AU = { ctx: null, master: null, bgmGain: null, voiceGain: null, cache: {}, bgm: null, bgmName: '', voiceSeq: 0, voiceSrc: null, on: true };
+  function ac() {
+    if (!AU.ctx) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AU.ctx = new C();
+      AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
+      AU.bgmGain = AU.ctx.createGain(); AU.bgmGain.gain.value = 0.22; AU.bgmGain.connect(AU.master);
+      AU.voiceGain = AU.ctx.createGain(); AU.voiceGain.gain.value = 1; AU.voiceGain.connect(AU.master);
+    }
+    if (AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) {} }
+    return AU.ctx;
+  }
+  function loadBuf(url) {
+    if (!AU.cache[url]) {
+      AU.cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function (b) { return new Promise(function (res, rej) { var p = ac().decodeAudioData(b, res, rej); if (p && p.catch) p.catch(rej); }); });
+      AU.cache[url].catch(function () { delete AU.cache[url]; });
+    }
+    return AU.cache[url];
+  }
+  function prefetch(urls) { if (!ac()) return; urls.forEach(function (u) { if (u) loadBuf(u).catch(function () {}); }); }
+  function stopVoice() { AU.voiceSeq++; if (AU.voiceSrc) { try { AU.voiceSrc.stop(); } catch (e) {} AU.voiceSrc = null; } duck(false); }
+  function duck(on) { if (AU.bgmGain && AU.ctx) AU.bgmGain.gain.setTargetAtTime(on ? 0.06 : 0.22, AU.ctx.currentTime, 0.15); }
+  function playVoices(urls) {
+    stopVoice();
+    if (!AU.on || !ac()) return;
+    var my = AU.voiceSeq, list = urls.filter(Boolean), i = 0;
+    var next = function () {
+      if (my !== AU.voiceSeq || i >= list.length) { if (my === AU.voiceSeq) duck(false); return; }
+      var u = list[i++];
+      loadBuf(u).then(function (buf) {
+        if (my !== AU.voiceSeq) return;
+        var s = AU.ctx.createBufferSource(); s.buffer = buf; s.connect(AU.voiceGain);
+        AU.voiceSrc = s; duck(true);
+        s.onended = function () { if (AU.voiceSrc === s) AU.voiceSrc = null; setTimeout(next, 250); };
+        s.start();
+      }).catch(next);
+    };
+    next();
+  }
+  function playBgm(name, loop) {
+    if (AU.bgmName === name && AU.bgm) return;
+    if (AU.bgm) { try { AU.bgm.stop(); } catch (e) {} AU.bgm = null; }
+    AU.bgmName = name;
+    if (!name || !AU.on || !ac()) return;
+    loadBuf('assets_audio/' + name + '.mp3').then(function (buf) {
+      if (AU.bgmName !== name || !AU.on) return;
+      var s = AU.ctx.createBufferSource(); s.buffer = buf; s.loop = loop !== false; s.connect(AU.bgmGain); s.start();
+      AU.bgm = s;
+    }).catch(function () {});
+  }
+  function sfx(type) {
+    if (!AU.on || !ac()) return;
+    var t = AU.ctx.currentTime, o = AU.ctx.createOscillator(), g = AU.ctx.createGain();
+    var f = { tick: 880, go: 660, reveal: 523, join: 1046 }[type] || 600;
+    o.type = type === 'reveal' ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(f, t);
+    if (type === 'reveal') { o.frequency.setValueAtTime(659, t + 0.12); o.frequency.setValueAtTime(784, t + 0.24); }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(type === 'tick' ? 0.12 : 0.22, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (type === 'reveal' ? 0.6 : 0.18));
+    o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.7);
+  }
+
+  var H = { code: '', key: '', conn: null, plan: [], idx: -1, secs: 30, sel: null, players: [], online: 0, st: null,
+    voicedSeq: 0, revealedSeq: 0, raf: 0, lastTick: -1, endArmT: 0, fails: 0, chips: {} };
+  var HKEY = 'cuql_host_v1';
+  function saveHost() { lsSet(HKEY, JSON.stringify({ code: H.code, key: H.key, plan: H.plan, idx: H.idx, secs: H.secs, sel: H.sel, t: Date.now() })); }
+  function hMain(html) { $('hMain').innerHTML = html; }
+
+  function createRoom() {
+    var tries = 0;
+    var attempt = function () {
+      tries++;
+      var code = String(1000 + Math.floor(Math.random() * 9000));
+      return fetch('/api/room/' + code + '/create', { method: 'POST', cache: 'no-store' }).then(function (r) {
+        if (r.status === 409 && tries < 12) return attempt();
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    };
+    return attempt();
+  }
+
+  function hostStart() {
+    document.documentElement.className = 'host-root';
+    document.body.className = 'host';
+    $('host').classList.remove('hide');
+    var saved = null;
+    try { saved = JSON.parse(lsGet(HKEY) || 'null'); } catch (e) {}
+    H.sel = (saved && saved.sel && saved.sel.length === DATA.stages.length) ? saved.sel : DATA.stages.map(function () { return true; });
+    H.secs = (saved && [20, 30, 45].indexOf(saved.secs) >= 0) ? saved.secs : 30;
+    bindHostTop();
+    document.addEventListener('keydown', hostKey);
+    if (saved && saved.code && saved.key && Date.now() - saved.t < 10 * 3600e3 && params.get('new') == null) {
+      getInfo(saved.code).then(function (info) {
+        if (info && info.exists) {
+          H.code = saved.code; H.key = saved.key; H.plan = saved.plan || []; H.idx = typeof saved.idx === 'number' ? saved.idx : -1;
+          hostConnect();
+        } else hostNewRoom();
+      });
+    } else hostNewRoom();
+  }
+  function hostNewRoom() {
+    hMain('<div class="h-msg">⏳ 正在開房間…</div>');
+    createRoom().then(function (j) {
+      H.code = j.code; H.key = j.hostKey; H.plan = []; H.idx = -1; H.st = null; H.players = []; H.chips = {};
+      saveHost(); hostConnect();
+    }).catch(function () {
+      hMain('<div class="h-msg">😵 開不了房間，請確認網路後按 F5 重新整理。</div>');
+    });
+  }
+  function hostConnect() {
+    if (H.conn) H.conn.close();
+    H.fails = 0;
+    $('hCode').textContent = H.code;
+    H.conn = new Conn(function () { return wsBase() + '/api/room/' + H.code + '/ws?role=host&key=' + encodeURIComponent(H.key); },
+      onHostMsg, function (s) {
+        setDot('hDot', s);
+        if (s === 'open') H.fails = 0;
+        if (s === 'closed' && ++H.fails >= 4) {
+          getInfo(H.code).then(function (info) { if (info && !info.exists && (!H.st || H.st.phase === 'lobby' || H.st.phase === 'final')) hostNewRoom(); });
+        }
+      });
+    H.conn.open();
+  }
+  function onHostMsg(m) {
+    if (m.t === 'state') {
+      noteTime(m.now);
+      var prev = H.st;
+      H.st = m;
+      if (m.q && m.q.num) H.idx = m.q.num - 1;
+      H.online = m.online;
+      $('hOnlineTop').textContent = H.online;
+      hostRender(prev);
+    } else if (m.t === 'host') {
+      H.players = m.players || []; H.online = m.online || 0;
+      $('hOnlineTop').textContent = H.online;
+      if (H.st && H.st.phase === 'lobby') renderChips();
+      if (H.st && H.st.phase === 'final') renderFinal();
+      updAnswered();
+    } else if (m.t === 'count') {
+      H.online = m.online; $('hOnlineTop').textContent = H.online; updAnswered();
+    } else if (m.t === 'answered') {
+      if (H.st && H.st.q && H.st.q.seq === m.seq) { H.st.q.answered = m.n; H.online = m.online; updAnswered(); }
+    } else if (m.t === 'closed' || m.t === 'gone') {
+      hostClosed();
+    }
+  }
+  function hostRender(prev) {
+    var st = H.st, ph = st.phase;
+    cancelAnimationFrame(H.raf);
+    if (ph === 'lobby') { renderLobby(); playBgm('bgm_map'); return; }
+    if (ph === 'question') {
+      if (!prev || prev.phase !== 'question' || !prev.q || prev.q.seq !== st.q.seq || !$('hq')) renderQuestion(false);
+      updAnswered();
+      hostTick();
+      return;
+    }
+    if (ph === 'reveal') { renderQuestion(true); return; }
+    if (ph === 'board') { renderBoard(); return; }
+    if (ph === 'final') { renderFinal(); return; }
+  }
+
+  function bindHostTop() {
+    $('hSound').onclick = function () {
+      AU.on = !AU.on;
+      this.textContent = AU.on ? '🔊 聲音：開' : '🔇 聲音：關';
+      if (!AU.on) { stopVoice(); playBgm(''); } else { ac(); if (H.st) hostRender(null); }
+    };
+    $('hFull').onclick = function () {
+      var d = document.documentElement;
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (d.requestFullscreen) d.requestFullscreen();
+    };
+    $('hEnd').onclick = function () {
+      var b = this;
+      if (!H.st || H.st.phase === 'lobby' || H.st.phase === 'final') return;
+      if (Date.now() - H.endArmT < 4000) { H.endArmT = 0; b.classList.remove('arm'); b.textContent = '🏁 結束'; H.conn.send({ t: 'final' }); return; }
+      H.endArmT = Date.now(); b.classList.add('arm'); b.textContent = '再按一次：直接公布名次';
+      setTimeout(function () { if (Date.now() - H.endArmT >= 3900) { b.classList.remove('arm'); b.textContent = '🏁 結束'; } }, 4000);
+    };
+  }
+  // 簡報筆／鍵盤：→、PageDown、空白鍵、Enter＝主要按鈕
+  function hostKey(e) {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) < 0) return;
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Enter') return;
+    var b = document.querySelector('[data-primary]');
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  }
+
+  // ---- 大廳
+  function planCount() { return DATA.stages.reduce(function (s, st, i) { return s + (H.sel[i] ? st.rounds.length : 0); }, 0); }
+  function renderLobby() {
+    var stages = DATA.stages.map(function (st, i) {
+      return '<label><input type="checkbox" data-si="' + i + '"' + (H.sel[i] ? ' checked' : '') + '>第' + (i + 1) + '關 ' +
+        esc(st.zone.split('・').pop()) + '<span class="n">' + st.rounds.length + ' 題</span></label>';
+    }).join('');
+    var secs = [20, 30, 45].map(function (s) {
+      return '<label><input type="radio" name="secs" value="' + s + '"' + (H.secs === s ? ' checked' : '') + '>' + s + ' 秒</label>';
+    }).join('');
+    var steps = CFG.liffId
+      ? '<li>打開手機<b>相機</b>，對準左邊的 QR code</li><li>跳出 <b>LINE</b> 後打開，還沒加來福的先加好友</li><li>輸入暱稱（社名＋稱呼），按「進場」</li>'
+      : '<li>打開手機<b>相機</b>，對準左邊的 QR code</li><li>點跳出來的網址</li><li>輸入暱稱（社名＋稱呼），按「進場」</li>';
+    hMain('<div class="h-lobby">' +
+      '<div class="h-join"><div class="h-qr" id="hQr">' + qrSvg(joinUrl(H.code)) + '</div>' +
+      '<div class="h-code">房號<b>' + esc(H.code) + '</b></div><ol class="h-steps">' + steps + '</ol></div>' +
+      '<div class="h-side">' +
+      '<div class="h-box"><h3>📚 要考哪幾關</h3><div class="h-stages">' + stages + '</div></div>' +
+      '<div class="h-box"><h3>⏱️ 每題作答秒數</h3><div class="h-secs">' + secs + '</div></div>' +
+      '<div class="h-box h-people"><h3>👥 已進場 <b id="hOnline">' + H.online + '</b> 人</h3><div id="hChips"></div></div>' +
+      '<button class="btn big" id="hStart" data-primary type="button"></button>' +
+      '</div></div>');
+    document.querySelectorAll('.h-stages input').forEach(function (el) {
+      el.onchange = function () { H.sel[+el.getAttribute('data-si')] = el.checked; saveHost(); updStart(); };
+    });
+    document.querySelectorAll('.h-secs input').forEach(function (el) {
+      el.onchange = function () { H.secs = +el.value; saveHost(); };
+    });
+    $('hStart').onclick = hostBegin;
+    H.chips = {};
+    renderChips();
+    updStart();
+  }
+  function updStart() {
+    var n = planCount(), b = $('hStart');
+    if (!b) return;
+    b.disabled = n === 0;
+    b.textContent = n ? '▶ 開始搶答（共 ' + n + ' 題）' : '請先勾選要考的關卡';
+  }
+  function renderChips() {
+    var box = $('hChips');
+    if (!box) return;
+    $('hOnline').textContent = H.online;
+    var list = H.players.slice().sort(function (a, b) { return b.joinedAt - a.joinedAt; });
+    var shown = list.slice(0, 80), html = '', fresh = false;
+    shown.forEach(function (p) {
+      var k = p.name + '|' + p.joinedAt, isNew = !H.chips[k];
+      if (isNew && Object.keys(H.chips).length) fresh = true;
+      H.chips[k] = 1;
+      html += '<span class="chip' + (p.on ? '' : ' off') + (isNew ? ' new' : '') + '">' + esc(p.name) + '</span>';
+    });
+    if (list.length > shown.length) html += '<span class="chip">＋' + (list.length - shown.length) + ' 人</span>';
+    box.innerHTML = html || '<span style="color:#94a3b8">還沒有人進場，請大家掃左邊的 QR code。</span>';
+    if (fresh) sfx('join');
+  }
+
+  // ---- 出題
+  function bagShuffle(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+  function buildPlan() {
+    // 正解輪流放在甲乙丙（每 3 題各一次，順序打亂），不會一直出現在同一個位置
+    var plan = [], bag = [];
+    DATA.stages.forEach(function (st, si) {
+      if (!H.sel[si]) return;
+      st.rounds.forEach(function (rd, ri) {
+        if (!bag.length) bag = bagShuffle(3);
+        var pos = bag.pop();
+        var wrong = Math.random() < 0.5 ? [1, 2] : [2, 1];
+        var order = [];
+        for (var k = 0, w = 0; k < 3; k++) order.push(k === pos ? 0 : wrong[w++]);
+        plan.push({ si: si, ri: ri, order: order });
+      });
+    });
+    return plan;
+  }
+  function hostBegin() {
+    ac();
+    if (!planCount()) return;
+    H.plan = buildPlan();
+    H.idx = 0;
+    saveHost();
+    askCurrent();
+  }
+  function askCurrent() {
+    var it = H.plan[H.idx];
+    if (!it) return;
+    var st = DATA.stages[it.si], rd = st.rounds[it.ri];
+    var cards = it.order.map(function (k) { return rd.cards[k]; });
+    var same = H.plan.filter(function (x) { return x.si === it.si; });
+    var pos = same.indexOf(it);
+    H.conn.send({
+      t: 'ask', secs: H.secs, correct: it.order.indexOf(0),
+      q: { num: H.idx + 1, total: H.plan.length, stage: '第' + (it.si + 1) + '關・' + st.zone, boss: st.boss, img: st.img, short: rd.short,
+        cards: cards.map(function (c) { return { name: c.name, desc: c.desc }; }),
+        lastOfStage: pos === same.length - 1, stageLeft: same.length - pos },
+      after: { laws: cards.map(function (c) { return c.law; }), whys: cards.map(function (c) { return c.why; }), keys: rd.keyLines, bigLine: rd.bigLine }
+    });
+    saveHost();
+    H.voicedSeq = -1;
+    playBgm(st.id === 'n_vault' ? 'bgm_boss' : 'bgm_battle');
+    playVoices([rd.voice.attack]);
+    sfx('go');
+    var nx = H.plan[H.idx + 1];
+    if (nx) { var r2 = DATA.stages[nx.si].rounds[nx.ri]; prefetch([r2.voice.attack]); }
+    prefetch([rd.voice.hero, rd.voice.defeat]);
+  }
+  function curRound() {
+    var it = H.plan[H.idx];
+    return it ? DATA.stages[it.si].rounds[it.ri] : null;
+  }
+  function hostNext() {
+    if (H.idx + 1 >= H.plan.length) { H.conn.send({ t: 'final' }); return; }
+    H.idx++;
+    saveHost();
+    askCurrent();
+  }
+
+  function renderQuestion(reveal) {
+    var st = H.st, q = st.q;
+    if (!q) return;
+    var rev = reveal ? st.rev : null;
+    var after = rev && rev.after ? rev.after : { laws: [], whys: [], keys: [] };
+    var total = rev ? Math.max(1, rev.answered) : 1;
+    var cards = q.cards.map(function (c, k) {
+      var cls = rev ? (k === rev.correct ? ' ok' : ' ng') : '';
+      var n = rev ? rev.dist[k] : 0;
+      return '<div class="h-card' + cls + '" id="hc' + k + '"><div class="hd">' + labHtml(k) + '<div class="nm">' + esc(c.name) + '</div></div>' +
+        '<div class="ds">' + esc(c.desc) + '</div>' +
+        '<div class="rv">' + (rev ? (k === rev.correct ? '✅ ' : '❌ ') + esc(after.laws[k] || '') : '') + '</div>' +
+        '<div class="cnt"><div class="bar"><i id="hb' + k + '"></i></div><span>' + n + ' 人</span></div></div>';
+    }).join('');
+    var head = '<div class="h-qhead"><span>' + esc(q.stage) + '</span><span class="sp"></span><span class="num">第 ' + q.num + ' / ' + q.total + ' 題</span>' +
+      '<span class="left">魔王剩 ' + q.stageLeft + ' 題</span></div>';
+    var main = '<div class="h-qmain">' + (q.img ? '<img class="h-boss" src="' + esc(q.img) + '" alt="">' : '') + '<div class="h-qtext">' + esc(q.short) + '</div></div>';
+    var foot;
+    if (!rev) {
+      foot = '<div class="h-qfoot"><div class="h-timer"><i id="hBar"></i><span id="hSecs"></span></div>' +
+        '<div class="h-ans">已作答 <b id="hAns">0</b> / <b id="hOn">0</b></div>' +
+        '<button class="btn ghost" id="hForce" type="button">⏩ 提前公布</button></div>' +
+        '<div class="h-ready" id="hReady"><div>預備</div><b id="hReadyN">3</b></div>';
+    } else {
+      var keys = (after.keys || []).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('');
+      var fast = (rev.fastest || []).map(function (f) { return '<li>' + esc(f.name) + '<span>' + sec1(f.ms) + ' 秒</span></li>'; }).join('');
+      foot = '<div class="h-rvrow"><div class="h-keys"><h4>🔑 重點</h4><ul>' + keys + '</ul></div>' +
+        '<div class="h-fast"><h4>⚡ 這題最快答對</h4>' + (fast ? '<ol>' + fast + '</ol>' : '<div class="none">這題沒有人答對，再加油！</div>') + '</div></div>' +
+        '<div class="h-actions"><span style="margin-right:auto;align-self:center;color:#cbd5e1;font-weight:800;">作答 ' + rev.answered + ' 人・答對 ' +
+        rev.dist[rev.correct] + ' 人</span><button class="btn big" id="hToBoard" data-primary type="button">📊 看排名 ▶</button></div>';
+    }
+    hMain('<div class="h-q' + (rev ? ' reveal' : '') + '" id="hq">' + head + main + '<div class="h-cards">' + cards + '</div>' + foot + '</div>');
+    if (!rev) {
+      $('hForce').onclick = function () { H.conn.send({ t: 'reveal' }); };
+      H.lastTick = -1;
+    } else {
+      $('hToBoard').onclick = function () { H.conn.send({ t: 'board' }); };
+      fitReveal();
+      setTimeout(function () { for (var k = 0; k < 3; k++) { var b = $('hb' + k); if (b) b.style.width = Math.round(rev.dist[k] * 100 / total) + '%'; } }, 60);
+      if (H.revealedSeq !== rev.seq) {
+        H.revealedSeq = rev.seq;
+        sfx('reveal');
+        var rd = curRound();
+        if (rd) playVoices([rd.voice.hero, rd.voice.defeat]);
+        if (q.lastOfStage) setTimeout(function () { showStageClear(q, after); }, 1400);
+      }
+    }
+  }
+  function fitReveal() {
+    fitBox(document.querySelector('.h-keys'), 0.55);
+    fitBox(document.querySelector('.h-fast'), 0.6);
+  }
+  window.addEventListener('resize', function () { if (MODE === 'host' && document.querySelector('.h-q.reveal')) fitReveal(); });
+  function updAnswered() {
+    var a = $('hAns'), o = $('hOn');
+    if (!a || !H.st || !H.st.q) return;
+    a.textContent = H.st.q.answered || 0;
+    o.textContent = H.online;
+  }
+  function hostTick() {
+    var st = H.st;
+    if (!st || st.phase !== 'question' || !$('hBar')) return;
+    var q = st.q, now = snow();
+    var ready = $('hReady');
+    if (now < q.openAt) {
+      ready.classList.remove('hide');
+      $('hReadyN').textContent = Math.ceil((q.openAt - now) / 1000);
+      $('hBar').style.width = '100%';
+      $('hSecs').textContent = q.secs + ' 秒';
+    } else {
+      ready.classList.add('hide');
+      var left = Math.max(0, q.endsAt - now), secs = Math.ceil(left / 1000);
+      var bar = $('hBar');
+      bar.style.width = (left * 100 / (q.secs * 1000)).toFixed(2) + '%';
+      bar.className = secs <= 5 ? 'low' : '';
+      $('hSecs').textContent = left > 0 ? secs + ' 秒' : '時間到！';
+      if (secs !== H.lastTick && secs <= 5 && secs > 0) sfx('tick');
+      H.lastTick = secs;
+    }
+    H.raf = requestAnimationFrame(hostTick);
+  }
+  function showStageClear(q, after) {
+    if (!H.st || H.st.phase !== 'reveal' || !$('hq')) return;
+    var d = document.createElement('div');
+    d.className = 'h-clear';
+    d.innerHTML = (q.img ? '<img src="' + esc(q.img) + '" alt="">' : '') + '<div class="t1">👑 擊敗魔王！</div><div class="t2">' + esc(q.boss) + '</div>' +
+      (after.bigLine ? '<div class="t3">🔑 本關重點：' + esc(after.bigLine) + '</div>' : '');
+    d.onclick = function () { d.remove(); };
+    $('hMain').appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 4200);
+  }
+
+  // ---- 排名
+  function rowsHtml(list) {
+    return list.map(function (r) {
+      var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank;
+      return '<div class="row' + (r.rank <= 3 ? ' top' + r.rank : '') + '"><span class="rk">' + medal + '</span><span class="nm">' + esc(r.name) +
+        '</span><span class="ok">答對 ' + r.ok + ' 題</span><span class="ms">' + sec1(r.ms) + ' 秒</span></div>';
+    }).join('');
+  }
+  function renderBoard() {
+    var st = H.st, q = st.q || {};
+    var last = H.idx + 1 >= H.plan.length;
+    var list = st.board || [];
+    hMain('<div class="h-board"><h2>🏆 目前排名</h2><div class="sub">第 ' + (q.num || 0) + ' / ' + (q.total || 0) + ' 題之後・答對題數多的在前，一樣多比總秒數</div>' +
+      '<div class="rows">' + (list.length ? rowsHtml(list) : '<div class="h-msg">還沒有人進場</div>') + '</div>' +
+      '<div class="h-actions"><button class="btn big" id="hNext" data-primary type="button">' + (last ? '🎉 公布最後名次' : '▶ 下一題') + '</button></div></div>');
+    $('hNext').onclick = hostNext;
+    var nx = H.plan[H.idx + 1];
+    if (nx) prefetch([DATA.stages[nx.si].rounds[nx.ri].voice.attack]);
+  }
+  function renderFinal() {
+    var all = H.players.length ? H.players : (H.st.board || []);
+    var top = all.slice(0, 3);
+    var pod = function (r, cls) {
+      if (!r) return '<div class="pod ' + cls + '"></div>';
+      return '<div class="pod ' + cls + '"><div class="who">' + esc(r.name) + '</div><div class="st">答對 ' + r.ok + ' 題・' + sec1(r.ms) + ' 秒</div>' +
+        '<div class="blk">' + (cls === 'p1' ? '🥇' : cls === 'p2' ? '🥈' : '🥉') + '</div></div>';
+    };
+    var rest = all.slice(3);
+    hMain('<div class="h-final"><h2>🎉 最後名次</h2><div class="podium">' + pod(top[1], 'p2') + pod(top[0], 'p1') + pod(top[2], 'p3') + '</div>' +
+      (rest.length ? '<div class="more"><div class="rows">' + rowsHtml(rest) + '</div></div>' : '') +
+      '<div class="h-actions" style="width:100%;justify-content:center;"><button class="btn ghost" id="hAgain" type="button">🔁 同一批人再玩一次</button>' +
+      '<button class="btn ghost" id="hClose" type="button">🧹 結束並清除名單</button></div></div>');
+    playBgm('bgm_victory', false);
+    stopVoice();
+    $('hAgain').onclick = function () { H.plan = []; H.idx = -1; saveHost(); H.conn.send({ t: 'lobby' }); };
+    var arm = 0;
+    $('hClose').onclick = function () {
+      if (Date.now() - arm < 4000) { H.conn.send({ t: 'close' }); return; }
+      arm = Date.now(); this.textContent = '再按一次：清除名單並結束';
+    };
+  }
+  function hostClosed() {
+    if (H.conn) H.conn.close();
+    lsSet(HKEY, '');
+    playBgm('');
+    hMain('<div class="h-msg">這一場已結束，名單已清除。<br><br><button class="btn big" id="hReopen" type="button">開新房間</button></div>');
+    $('hReopen').onclick = function () { location.href = location.pathname + '?host'; };
+  }
+
+  // =====================================================================
+  //  手機（專職）
+  // =====================================================================
+  var P = { code: ROOM, pid: '', name: '', conn: null, st: null, you: null, ans: {}, online: 0, raf: 0, fails: 0, wake: null, lastPhaseKey: '' };
+  function pMain(html) { $('pMain').innerHTML = html; }
+  function pMsg(text, err) { pMain('<div class="p-center"><div class="p-msg' + (err ? ' err' : '') + '">' + text + '</div></div>'); }
+  function applyFont() {
+    var lg = lsGet('cuql_font') === 'lg';
+    document.documentElement.className = 'player-root' + (lg ? ' fs-lg' : '');
+    $('pFont').textContent = lg ? '字 小' : '字 大';
+  }
+
+  function playerStart() {
+    document.body.className = 'player';
+    $('player').classList.remove('hide');
+    P.pid = lsGet('cuql_pid') || '';
+    if (!/^[A-Za-z0-9]{12,40}$/.test(P.pid)) { P.pid = randId(20); lsSet('cuql_pid', P.pid); }
+    P.name = lsGet('cuql_name') || '';
+    applyFont();
+    $('pFont').onclick = function () { lsSet('cuql_font', lsGet('cuql_font') === 'lg' ? '' : 'lg'); applyFont(); };
+    $('pCodeTop').textContent = P.code || '----';
+    $('pMe').textContent = P.name;
+    if (P.code.length !== 4) { P.code = ''; renderEnterCode(''); return; }
+    gateRun(playerCheckRoom);
+  }
+  function playerCheckRoom() {
+    pMsg('⏳ 正在找房間 ' + esc(P.code) + '…');
+    getInfo(P.code).then(function (info) {
+      if (!info) { pMsg('連不上，請確認網路後重新整理。', true); return; }
+      if (!info.exists) { renderEnterCode('找不到房間 ' + esc(P.code) + '（可能已經結束）。<br>請再掃一次大螢幕的 QR code，或輸入大螢幕上的房號。'); return; }
+      if (P.name && lsGet('cuql_in_' + P.code) === '1') { playerJoin(); return; }
+      renderJoin();
+    });
+  }
+  function renderEnterCode(msg) {
+    pMain('<div class="p-center"><img class="p-logo" src="assets_art/laifu_dog.webp" alt=""><h1>儲互社研習搶答</h1>' +
+      (msg ? '<div class="p-msg err">' + msg + '</div>' : '<div class="p-msg">請輸入大螢幕上的 4 碼房號</div>') +
+      '<div class="p-field"><label for="pCodeIn">房號</label><input id="pCodeIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>' +
+      '<button class="btn big" id="pCodeGo" type="button">找房間 ▶</button></div>');
+    $('pCodeGo').onclick = function () {
+      var c = $('pCodeIn').value.replace(/\D/g, '');
+      if (c.length !== 4) { $('pCodeIn').focus(); return; }
+      P.code = c; $('pCodeTop').textContent = c;
+      try { history.replaceState(null, '', location.pathname + '?room=' + c); } catch (e) {}
+      gateRun(playerCheckRoom);
+    };
+  }
+  function renderJoin() {
+    pMain('<div class="p-center"><img class="p-logo" src="assets_art/laifu_dog.webp" alt=""><h1>儲互社研習搶答</h1>' +
+      '<div class="p-room">房號<b>' + esc(P.code) + '</b></div>' +
+      '<div class="p-field"><label for="pName">你的暱稱</label><input id="pName" maxlength="12" autocomplete="off" placeholder="例如：○○社 王姐" value="' + esc(P.name) + '">' +
+      '<div class="p-tip">建議填「社名＋稱呼」，排行榜會顯示這個名字。</div></div>' +
+      '<button class="btn big" id="pGo" type="button">進場 ▶</button></div>');
+    var go = function () {
+      var v = $('pName').value.replace(/\s+/g, ' ').trim();
+      if (!v) { $('pName').focus(); return; }
+      P.name = v.slice(0, 12);
+      playerJoin();
+    };
+    $('pGo').onclick = go;
+    $('pName').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+  function playerJoin() {
+    lsSet('cuql_name', P.name);
+    lsSet('cuql_in_' + P.code, '1');
+    $('pMe').textContent = P.name;
+    wakeLock();
+    pMsg('⏳ 進場中…');
+    if (P.conn) P.conn.close();
+    P.fails = 0;
+    P.conn = new Conn(function () { return wsBase() + '/api/room/' + P.code + '/ws?role=player&pid=' + P.pid; },
+      onPlayerMsg, function (s) {
+        setDot('pDot', s);
+        if (s === 'open') { P.fails = 0; P.conn.send({ t: 'join', name: P.name }); resendAnswer(); }
+        if (s === 'closed' && ++P.fails >= 5) {
+          getInfo(P.code).then(function (info) {
+            if (info && !info.exists) { P.conn.close(); lsSet('cuql_in_' + P.code, ''); renderEnterCode('這一場已經結束了，謝謝參加！'); }
+          });
+        }
+      });
+    P.conn.open();
+  }
+  function wakeLock() {
+    try {
+      if (navigator.wakeLock && document.visibilityState === 'visible') {
+        navigator.wakeLock.request('screen').then(function (w) { P.wake = w; }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (MODE === 'player' && document.visibilityState === 'visible' && P.conn) wakeLock(); });
+
+  function onPlayerMsg(m) {
+    if (m.t === 'state') {
+      noteTime(m.now);
+      P.st = m; P.online = m.online;
+      renderPlayer();
+    } else if (m.t === 'you') {
+      P.you = m;
+      if (m.joined && m.last) P.ans[m.last.seq] = { c: m.last.c, ms: m.last.ms, ok: true };
+      renderPlayer();
+    } else if (m.t === 'ack') {
+      if (m.ok) P.ans[m.seq] = { c: m.c, ms: m.ms, ok: true };
+      else if (m.why === 'early') { delete P.ans[m.seq]; renderPlayer(); return; } // 手機時鐘快了一點：讓他再按一次
+      else if (P.ans[m.seq] && !P.ans[m.seq].ok) P.ans[m.seq] = { c: P.ans[m.seq].c, late: true };
+      renderPlayer(true);
+    } else if (m.t === 'count') {
+      P.online = m.online;
+      var c = $('pCnt'); if (c) c.textContent = m.online;
+    } else if (m.t === 'closed' || m.t === 'gone') {
+      if (P.conn) P.conn.close();
+      lsSet('cuql_in_' + P.code, '');
+      pMsg('這一場已經結束了，謝謝參加！🎉');
+    } else if (m.t === 'full') {
+      pMsg('這一場人數已滿，請洽講師。', true);
+    }
+  }
+  function resendAnswer() {
+    var st = P.st;
+    if (!st || st.phase !== 'question' || !st.q) return;
+    var a = P.ans[st.q.seq];
+    if (a && !a.ok && !a.late) P.conn.send({ t: 'answer', seq: st.q.seq, c: a.c });
+  }
+
+  function renderPlayer(soft) {
+    var st = P.st;
+    cancelAnimationFrame(P.raf);
+    if (!st || !P.you || !P.you.joined) return;
+    var ph = st.phase;
+    if (ph === 'lobby') {
+      pMain('<div class="p-center p-wait"><div class="ok">✅</div><div>已進場</div><div class="nm">' + esc(P.you.name) + '</div>' +
+        '<div class="p-msg">等講師開始…<br>請看大螢幕</div><div class="cnt">👥 目前 <b id="pCnt">' + P.online + '</b> 人</div></div>');
+      return;
+    }
+    if (ph === 'question') {
+      var key = 'q' + st.q.seq;
+      if (!soft || P.lastPhaseKey !== key || !$('pq')) renderPQuestion();
+      P.lastPhaseKey = key;
+      playerTick();
+      return;
+    }
+    if (ph === 'reveal' || ph === 'board') { P.lastPhaseKey = 'r'; renderPReveal(); return; }
+    if (ph === 'final') { P.lastPhaseKey = 'f'; renderPFinal(); return; }
+  }
+  function renderPQuestion() {
+    var q = P.st.q;
+    var cards = q.cards.map(function (c, k) {
+      return '<button class="p-card" id="pc' + k + '" type="button" data-k="' + k + '"><span class="hd">' + labHtml(k) +
+        '<span class="nm">' + esc(c.name) + '</span></span><span class="ds">' + esc(c.desc) + '</span></button>';
+    }).join('');
+    pMain('<div class="p-q" id="pq"><div class="p-qhead"><span>第 ' + q.num + ' / ' + q.total + ' 題</span><span class="sp"></span><span class="t" id="pT"></span></div>' +
+      '<div class="p-qtext">' + esc(q.short) + '</div><div class="p-cards" id="pCards">' + cards + '</div>' +
+      '<div class="p-bar"><i id="pBar"></i></div><div class="p-status" id="pStatus"></div>' +
+      '<div class="p-ready" id="pReady"><div>看大螢幕・預備</div><b id="pReadyN">3</b></div></div>');
+    for (var k = 0; k < 3; k++) $('pc' + k).onclick = onPick;
+    paintPicked();
+  }
+  function onPick(e) {
+    var st = P.st;
+    if (!st || st.phase !== 'question') return;
+    var q = st.q, now = snow();
+    if (now < q.openAt - 150 || P.ans[q.seq]) return;
+    var k = +this.getAttribute('data-k');
+    P.ans[q.seq] = { c: k, ok: false };
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+    paintPicked();
+    P.conn.send({ t: 'answer', seq: q.seq, c: k });
+  }
+  function paintPicked() {
+    var q = P.st.q, a = P.ans[q.seq], box = $('pCards');
+    if (!box) return;
+    if (a) {
+      box.classList.add('locked');
+      for (var k = 0; k < 3; k++) { var b = $('pc' + k); b.classList.toggle('picked', k === a.c); b.disabled = true; }
+    }
+  }
+  function playerTick() {
+    var st = P.st;
+    if (!st || st.phase !== 'question' || !$('pBar')) return;
+    var q = st.q, now = snow(), a = P.ans[q.seq];
+    var ready = $('pReady'), status = $('pStatus');
+    if (now < q.openAt) {
+      ready.classList.remove('hide');
+      $('pReadyN').textContent = Math.ceil((q.openAt - now) / 1000);
+      $('pT').textContent = q.secs;
+      for (var k = 0; k < 3; k++) $('pc' + k).disabled = true;
+    } else {
+      ready.classList.add('hide');
+      var left = Math.max(0, q.endsAt - now), secs = Math.ceil(left / 1000);
+      $('pBar').style.width = (left * 100 / (q.secs * 1000)).toFixed(2) + '%';
+      $('pBar').className = secs <= 5 ? 'low' : '';
+      $('pT').textContent = secs;
+      if (!a) {
+        for (var j = 0; j < 3; j++) $('pc' + j).disabled = left <= 0;
+        status.textContent = left > 0 ? '👆 點一張你認為正確的牌' : '⌛ 時間到';
+      } else if (a.late) {
+        status.textContent = '⌛ 時間到，這題沒有收到你的答案';
+      } else if (a.ok) {
+        status.textContent = '📨 已作答（' + sec1(a.ms) + ' 秒），看大螢幕公布答案';
+      } else {
+        status.textContent = '⏳ 送出中…';
+      }
+    }
+    P.raf = requestAnimationFrame(playerTick);
+  }
+  function renderPReveal() {
+    var st = P.st, q = st.q, rev = st.rev, you = P.you;
+    if (!q || !rev) { pMsg('看大螢幕…'); return; }
+    var mine = you.last && you.last.seq === rev.seq ? you.last : null;
+    var after = rev.after || { laws: [], whys: [] };
+    var res;
+    if (!mine) res = '<div class="p-res none">⌛ 這題沒有作答</div>';
+    else if (mine.c === rev.correct) res = '<div class="p-res ok">✅ 答對了！<small>' + sec1(mine.ms) + ' 秒</small></div>';
+    else res = '<div class="p-res ng">❌ 答錯了</div>';
+    var c = q.cards[rev.correct];
+    var ans = '<div class="p-ans"><div class="cap">正確答案</div><div class="nm">' + labHtml(rev.correct) + esc(c.name) + '</div>' +
+      '<div class="law">📜 ' + esc(after.laws[rev.correct] || '') + '</div></div>';
+    var why = (mine && mine.c !== rev.correct && after.whys[mine.c]) ? '<div class="p-why"><b>🧑‍🏫 督導提醒</b>' + esc(after.whys[mine.c]) + '</div>' : '';
+    var rank = '<div class="p-rank"><div class="big">目前第 ' + (you.rank || '-') + ' 名</div><div class="sm">共 ' + (you.of || 0) + ' 人・答對 ' + you.ok + ' 題・' + sec1(you.ms) + ' 秒</div></div>';
+    pMain('<div class="p-rv">' + res + ans + why + rank + '<div class="p-hint">' + (st.phase === 'board' ? '排行榜在大螢幕上' : '看大螢幕的重點講解') + '</div></div>');
+  }
+  function renderPFinal() {
+    var st = P.st, you = P.you, b = st.board || [];
+    var medal = you.rank === 1 ? '🥇' : you.rank === 2 ? '🥈' : you.rank === 3 ? '🥉' : '🏆';
+    var top = b.slice(0, 3).map(function (r) { return (r.rank === 1 ? '🥇 ' : r.rank === 2 ? '🥈 ' : '🥉 ') + esc(r.name) + '（' + r.ok + ' 題）'; }).join('<br>');
+    pMain('<div class="p-center p-final"><div class="medal">' + medal + '</div><div class="big">第 ' + (you.rank || '-') + ' 名</div>' +
+      '<div class="p-msg">共 ' + (you.of || 0) + ' 人・答對 ' + you.ok + ' 題・' + sec1(you.ms) + ' 秒</div>' +
+      (top ? '<div class="top3">' + top + '</div>' : '') + '<div class="p-msg">謝謝參加，辛苦了！</div></div>');
+  }
+
+  // =====================================================================
+  //  來福好友確認（只在正式網址；和《專職決鬥王》同一套做法）
+  //  ・確定「不是好友」才擋；LINE 出錯、查不了就放行（免得大家卡在門口）
+  //  ・不存、不傳任何 LINE 個人資料
+  // =====================================================================
+  var G = { on: false, state: 'off', liff: null, pending: null, note: '', busy: false };
+  function gEnv() {
+    var ua = navigator.userAgent || '';
+    return { inLine: / Line\//i.test(ua), mobile: /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) };
+  }
+  function gAllows() { return G.state === 'off' || G.state === 'friend' || G.state === 'error'; }
+  function within(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
+  function gLoadSdk() {
+    var t = window.__LAIFU_TEST;
+    if (t && t.liff) return Promise.resolve(t.liff);
+    if (window.liff && window.liff.init) return Promise.resolve(window.liff);
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = CFG.sdk; s.charset = 'utf-8'; s.async = true;
+      s.onload = function () { if (window.liff && window.liff.init) res(window.liff); else rej(new Error('sdk')); };
+      s.onerror = function () { rej(new Error('sdk')); };
+      document.head.appendChild(s);
+    });
+  }
+  function gIsFriend() { return within(G.liff.getFriendship(), 10000).then(function (r) { return !!(r && r.friendFlag); }); }
+  function gateRun(fn) {
+    G.on = !!(window.__LAIFU_TEST || (location.hostname === CFG.host && CFG.liffId));
+    if (!G.on) { G.state = 'off'; fn(); return; }
+    if (gAllows() && G.state !== 'off') { fn(); return; }
+    G.pending = fn;
+    G.state = 'loading';
+    gShow();
+    within(gLoadSdk(), 15000).then(function (liff) {
+      G.liff = liff;
+      return within(liff.init({ liffId: CFG.liffId || 'test' }), 15000);
+    }).then(function () {
+      gCleanParams();
+      if (!G.liff.isLoggedIn()) return 'login';
+      return gIsFriend().then(function (f) { return f ? 'friend' : 'notFriend'; });
+    }).catch(function (e) {
+      console.warn('[來福] 查不了是不是好友，先放行：', e && e.message);
+      return 'error';
+    }).then(gSet);
+  }
+  function gCleanParams() {
+    try {
+      var u = new URL(location.href);
+      if (!u.searchParams.has('liffClientId') && !u.searchParams.has('code') && !u.searchParams.has('liff.state')) return;
+      ['code', 'state', 'liffClientId', 'liffRedirectUri', 'error', 'error_description', 'liff.state'].forEach(function (k) { u.searchParams.delete(k); });
+      if (P.code) u.searchParams.set('room', P.code);
+      var q = u.searchParams.toString();
+      history.replaceState(null, '', u.pathname + (q ? '?' + q : '') + u.hash);
+    } catch (e) {}
+  }
+  function gTriedRecently() { try { return Date.now() - Number(sessionStorage.getItem('cuql_login_tried') || 0) < 120000; } catch (e) { return false; } }
+  function gSet(s) {
+    G.state = s;
+    if (gAllows()) {
+      var fn = G.pending; G.pending = null; G.note = '';
+      gHide();
+      if (fn) fn();
+      return;
+    }
+    if (s === 'login' && gEnv().inLine && !gTriedRecently()) { gRender(); gLogin(); return; }
+    gRender();
+  }
+  function gLogin() {
+    if (!G.liff) return;
+    try { sessionStorage.setItem('cuql_login_tried', String(Date.now())); } catch (e) {}
+    G.note = '⏳ 正在打開 LINE 登入…'; gRender();
+    try { G.liff.login({ redirectUri: location.origin + location.pathname + '?room=' + P.code }); }
+    catch (e) { gSet('error'); }
+  }
+  function gOpen(url) {
+    if (gEnv().inLine) { location.href = url; return; }
+    var w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+  }
+  function gRecheck(auto) {
+    if (G.busy || G.state !== 'notFriend' || !G.liff) return;
+    G.busy = true;
+    if (!auto) { G.note = '⏳ 確認中…'; gRender(); }
+    gIsFriend().then(function (f) { return f ? 'friend' : 'notFriend'; }, function () { return 'error'; }).then(function (next) {
+      G.busy = false;
+      if (auto && next === 'notFriend') return;
+      G.note = next === 'notFriend' ? '還沒看到你加入來福。加好了再按一次。' : '';
+      gSet(next);
+    });
+  }
+  function gShow() { $('gate').classList.add('open'); gRender(); }
+  function gHide() { $('gate').classList.remove('open'); }
+  function gRender() {
+    var box = $('gateStep'), title = $('gateTitle'), env = gEnv(), s = G.state, h = '';
+    title.textContent = s === 'loading' ? '🐶 正在確認你是不是來福好友' : '🐶 先加來福好友，就能進場搶答！';
+    if (s === 'loading') {
+      h = '<div class="hint">⏳ 正在請 LINE 確認…</div>';
+    } else if (s === 'notFriend') {
+      h = '<button class="btn big" id="gAdd" type="button">➕ 加入來福</button>' +
+        '<button class="btn ghost" id="gAgain" type="button">我加好了，再確認一次</button>' +
+        '<div class="hint">加好友之後回到這裡，就會自動確認。<br>已經加過、但封鎖了來福的話，要先解除封鎖。</div>';
+    } else if (s === 'login') {
+      if (env.inLine) {
+        h = '<button class="btn big" id="gLogin" type="button">請 LINE 確認</button><div class="hint">跳出 LINE 的授權畫面時，請按「許可」。</div>';
+      } else if (env.mobile) {
+        h = '<a class="btn big" id="gOpenLine" href="' + esc('https://liff.line.me/' + CFG.liffId + '?room=' + P.code) + '">用 LINE 打開</a>' +
+          '<div class="hint">在 LINE 裡打開，LINE 才能確認你加了來福。</div>' +
+          '<button class="lnk" id="gLogin" type="button">在這個瀏覽器登入 LINE</button>';
+      } else {
+        h = '<div class="qrw">' + qrSvg('https://liff.line.me/' + CFG.liffId + '?room=' + P.code) + '</div>' +
+          '<div class="hint">請用手機 LINE 掃這個 QR code，在手機上搶答。</div>';
+      }
+    }
+    if (G.note) h += '<div class="note">' + G.note + '</div>';
+    box.innerHTML = h;
+    if ($('gAdd')) $('gAdd').onclick = function () { gOpen(CFG.addUrl); };
+    if ($('gAgain')) $('gAgain').onclick = function () { gRecheck(false); };
+    if ($('gLogin')) $('gLogin').onclick = gLogin;
+  }
+  ['visibilitychange', 'focus', 'pageshow'].forEach(function (ev) {
+    (ev === 'visibilitychange' ? document : window).addEventListener(ev, function () {
+      if (document.visibilityState === 'hidden' || G.state !== 'notFriend') return;
+      setTimeout(function () { gRecheck(true); }, 600);
+    });
+  });
+
+  // ---------------- 開始
+  window.__QL = { H: H, P: P, G: G, DATA: DATA, clock: clock };
+  if (!DATA || !DATA.stages) {
+    document.body.innerHTML = '<p style="padding:2em;color:#fff">題目沒有載到，請重新整理。</p>';
+  } else if (MODE === 'host') hostStart();
+  else playerStart();
+})();
+</script>
+</body>
+</html>

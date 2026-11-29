@@ -1,0 +1,16 @@
+# 本機測試：npx wrangler dev -c server/wrangler.dev.toml --port 8787（在 repo 資料夾執行），開 http://localhost:8787/?host
+name = "cu-quiz-live-dev"
+main = "src/dev.js"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "QuizRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuizRoom"]
