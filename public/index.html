@@ -1235,7 +1235,7 @@
   });
 
   // ---------------- 開始
-  window.__QL = { H: H, P: P, G: G, DATA: DATA, clock: clock };
+  window.__QL = { H: H, P: P, G: G, DATA: DATA, clock: clock, CFG: CFG };
   if (!DATA || !DATA.stages) {
     document.body.innerHTML = '<p style="padding:2em;color:#fff">題目沒有載到，請重新整理。</p>';
   } else if (MODE === 'host') hostStart();
