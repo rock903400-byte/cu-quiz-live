@@ -9,8 +9,12 @@ binding = "ASSETS"
 
 [[durable_objects.bindings]]
 name = "ROOMS"
-class_name = "QuizRoom"
+class_name = "PartyRoom"
 
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["QuizRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PartyRoom"]

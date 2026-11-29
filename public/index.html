@@ -4,277 +4,279 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>儲互社研習搶答</title>
-<meta name="description" content="大螢幕出題、手機搶答，每題看排名。">
+<meta name="description" content="研習現場的大螢幕派對搶答：搶答、排時程、找錯、猜數字，手機掃 QR code 就能玩。">
 <meta property="og:title" content="儲互社研習搶答">
-<meta property="og:description" content="大螢幕出題、手機搶答，每題看排名。">
+<meta property="og:description" content="大螢幕出題、手機作答，每題公布答案和排名。">
 <meta property="og:image" content="https://cu-quiz-live.pages.dev/assets_art/og_cover.jpg">
-<meta name="theme-color" content="#0b1a2e">
-<link rel="icon" href="assets_art/laifu_dog.webp" type="image/webp">
+<meta name="theme-color" content="#0b1640">
+<link rel="icon" href="assets_art/laifu_dog.webp">
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; height: 100%; }
-  body {
-    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
-    color: #f8fafc; background: #0b1a2e; -webkit-text-size-adjust: 100%;
-    -webkit-tap-highlight-color: transparent;
-  }
-  button { font: inherit; cursor: pointer; }
-  .hide { display: none !important; }
-  .btn {
-    border: 0; border-radius: 0.7em; padding: 0.6em 1.2em; font-weight: 800; color: #1c1917;
-    background: linear-gradient(180deg, #fde68a, #fbbf24); box-shadow: 0 0.25em 0 #b45309;
-  }
-  .btn:active { transform: translateY(0.12em); box-shadow: 0 0.1em 0 #b45309; }
-  .btn:disabled { opacity: 0.45; cursor: default; }
-  .btn.ghost { background: #334155; color: #e2e8f0; box-shadow: 0 0.2em 0 #0f172a; }
-  .btn.big { font-size: 1.25em; padding: 0.7em 1.4em; }
-  .lab { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 900; color: #fff; flex: none; }
-  .lab0 { background: #dc2626; } .lab1 { background: #2563eb; } .lab2 { background: #d97706; }
-  .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; background: #64748b; vertical-align: middle; }
-  .dot.on { background: #22c55e; } .dot.wait { background: #f59e0b; } .dot.off { background: #ef4444; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:#fff;background:#0b1640;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.hide{display:none!important}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;padding:.55em 1.3em;border-radius:.6em;font-weight:800;background:linear-gradient(#ffd86b,#f5a623);color:#3a2300;box-shadow:0 .25em 0 #b86e00,0 .4em 1em rgba(0,0,0,.35);text-decoration:none;line-height:1.2}
+.btn:active{transform:translateY(.15em);box-shadow:0 .1em 0 #b86e00}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.35)}
+.btn.big{font-size:1.2em;padding:.7em 1.5em}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.lnk{color:#cfe0ff;text-decoration:underline;padding:.3em}
+.lab{display:inline-flex;align-items:center;justify-content:center;width:1.75em;height:1.75em;border-radius:50%;font-weight:900;color:#fff;flex:0 0 auto;line-height:1}
+.lab0{background:#e8505b}.lab1{background:#2f80ed}.lab2{background:#e8962b}.lab3{background:#22a868}.lab4{background:#8e5cd9}
+.dot{width:.7em;height:.7em;border-radius:50%;background:#888;display:inline-block;flex:0 0 auto}
+.dot.on{background:#3ddc84}.dot.wait{background:#ffd166}.dot.off{background:#ff5c5c}
+.up{color:#3ddc84}.down{color:#ff8a8a}.same{color:#9aa3c0}
+.toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);background:#e8505b;color:#fff;padding:.5em 1.1em;border-radius:.6em;font-weight:800;z-index:50;box-shadow:0 .3em 1em rgba(0,0,0,.4)}
 
-  /* =================== 大螢幕（講師） =================== */
-  html.host-root { font-size: min(1.25vw, 2.2vh); }
-  body.host {
-    overflow: hidden;
-    background: radial-gradient(ellipse at 50% 0%, #1e3a5f 0%, #0b1a2e 60%, #050d18 100%);
-  }
-  body.host::before {
-    content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: url("assets_art/bg_hall.webp") center/cover no-repeat;
-    opacity: 0.13; pointer-events: none;
-  }
-  #host { position: relative; height: 100vh; display: flex; flex-direction: column; }
-  .h-top {
-    display: flex; align-items: center; gap: 1em; padding: 0.55em 1.2em; background: rgba(2, 6, 23, 0.55);
-    border-bottom: 1px solid rgba(251, 191, 36, 0.25); font-size: 1em;
-  }
-  .h-brand { font-weight: 900; color: #fde68a; letter-spacing: 0.05em; }
-  .h-top .sp { flex: 1; }
-  .h-top .pill { background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; border-radius: 99em; padding: 0.25em 0.8em; font-weight: 800; }
-  .h-top .pill b { color: #fde68a; }
-  .h-top button.tb { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5em; padding: 0.3em 0.7em; font-weight: 800; }
-  .h-top button.tb.arm { background: #b91c1c; color: #fff; }
-  #hMain { flex: 1; min-height: 0; position: relative; padding: 1.2em 1.6em; display: flex; flex-direction: column; }
-  .h-msg { margin: auto; font-size: 1.8em; font-weight: 800; color: #e2e8f0; text-align: center; }
+/* ── 文件（找錯）：大螢幕和手機共用 ── */
+.doc{background:#fffdf5;color:#222;border-radius:.4em;padding:.6em .7em .7em;font-family:"Noto Serif TC","Source Han Serif TC","PMingLiU","MingLiU",serif;box-shadow:0 .4em 1.2em rgba(0,0,0,.35);width:100%;max-width:40em;margin:0 auto}
+.doc-title{text-align:center;font-weight:900;font-size:1.08em;margin-bottom:.3em;letter-spacing:.04em}
+.zone{position:relative;display:block;width:100%;text-align:left;background:transparent;color:#222;border:2px dashed #c8b98f;border-radius:.4em;padding:.3em .6em .3em 2.3em;margin-top:.35em;font:inherit;line-height:1.45}
+.zone .zl{position:absolute;left:.3em;top:.3em;width:1.55em;height:1.55em;font-size:.9em;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.zone .zn{position:absolute;right:.45em;top:.15em;font-size:.7em;color:#9a8a62;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.zone .ln{white-space:pre-wrap;padding-right:3.5em}
+.zone .ln+.ln{padding-right:0}
+.zone table{border-collapse:collapse;margin:.15em 0}
+.zone td,.zone th{border:1px solid #8a8a8a;padding:.05em .5em;font-weight:400;font-size:.92em}
+.stamp{display:inline-block;border:.15em solid #c0392b;color:#c0392b;font-weight:900;padding:.05em .35em;margin:.2em .6em .1em 0;transform:rotate(-6deg);border-radius:.15em;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.doc.four .grid4{display:grid;grid-template-columns:1fr 1fr;gap:.45em}
+.doc.four .zone{margin:0;padding:.3em .4em .3em 2.2em}
+.doc.four .zn{display:none}
+.mini table{width:100%}
+.mk{color:#1f4fbf;font-weight:900;text-align:center;width:2.6em;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.hand{color:#1f4fbf;font-family:"Kaiti TC","BiauKai","DFKai-SB","STKaiti",cursive;font-size:1.05em;margin-top:.1em}
+.zone.bad{border:3px solid #e03131;background:rgba(224,49,49,.09)}
+.zone.okz{opacity:.45}
+.zone.pick{border:3px solid #2f80ed;background:rgba(47,128,237,.12)}
+.zone .cnt{position:absolute;right:.35em;bottom:.2em;background:#1d2b5a;color:#fff;border-radius:1em;padding:0 .5em;font-size:.78em;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.tapz .zone{cursor:pointer}
 
-  .h-lobby { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2em; align-items: stretch; }
-  .h-join { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1em; }
-  .h-qr { background: #fff; border-radius: 1em; padding: 0.6em; box-shadow: 0 0 2.5em rgba(251, 191, 36, 0.35); }
-  .h-qr svg { display: block; width: min(30vw, 54vh); height: min(30vw, 54vh); }
-  .h-code { font-size: 1.5em; font-weight: 900; }
-  .h-code b { color: #fde68a; font-size: 1.6em; letter-spacing: 0.15em; margin-left: 0.2em; }
-  .h-steps { font-size: 1.15em; line-height: 1.6; margin: 0; padding-left: 1.4em; color: #e2e8f0; }
-  .h-steps b { color: #fde68a; }
-  .h-side { display: flex; flex-direction: column; gap: 0.9em; min-height: 0; }
-  .h-box { background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-radius: 0.9em; padding: 0.8em 1em; }
-  .h-box h3 { margin: 0 0 0.5em; font-size: 1.05em; color: #fde68a; }
-  .h-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em 0.8em; }
-  .h-stages label { display: flex; align-items: center; gap: 0.45em; font-size: 0.92em; cursor: pointer; }
-  .h-stages input, .h-secs input { width: 1.1em; height: 1.1em; accent-color: #fbbf24; }
-  .h-stages .n { color: #94a3b8; margin-left: auto; white-space: nowrap; }
-  .h-secs { display: flex; gap: 1.4em; font-size: 1em; }
-  .h-secs label { display: flex; align-items: center; gap: 0.4em; cursor: pointer; }
-  .h-people { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .h-people h3 b { font-size: 1.3em; }
-  #hChips { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.35em; }
-  .chip { background: #1e293b; border: 1px solid #475569; border-radius: 99em; padding: 0.15em 0.7em; font-size: 0.95em; font-weight: 700; }
-  .chip.off { opacity: 0.4; }
-  .chip.new { animation: pop 0.5s ease-out; }
-  @keyframes pop { 0% { transform: scale(0.4); background: #fbbf24; color: #1c1917; } 100% { transform: scale(1); } }
+/* ── 大螢幕 ── */
+body.host{overflow:hidden;font-size:min(1.25vw,2.222vh)}
+#host{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% -12%,rgba(255,224,140,.36),transparent 70%),radial-gradient(ellipse 45% 40% at 8% 105%,rgba(70,130,255,.33),transparent 70%),radial-gradient(ellipse 45% 40% at 92% 105%,rgba(255,80,140,.26),transparent 70%),linear-gradient(#101d52,#070c26)}
+#host::before,#host::after{content:"";position:absolute;top:-25%;width:34%;height:150%;background:linear-gradient(rgba(255,240,190,.14),transparent 70%);pointer-events:none;transform-origin:top center;z-index:0}
+#host::before{left:4%;transform:rotate(18deg);animation:beamL 9s ease-in-out infinite alternate}
+#host::after{right:4%;transform:rotate(-18deg);animation:beamR 11s ease-in-out infinite alternate}
+@keyframes beamL{to{transform:rotate(7deg)}}@keyframes beamR{to{transform:rotate(-7deg)}}
+.h-top{position:relative;z-index:3;display:flex;align-items:center;gap:.7em;padding:.45em 1em;background:rgba(0,0,0,.3);border-bottom:1px solid rgba(255,255,255,.12);font-size:.95em}
+.h-brand{font-weight:900;letter-spacing:.05em;color:#ffd166}
+.pill{background:rgba(255,255,255,.12);padding:.15em .7em;border-radius:1em;white-space:nowrap}
+.sp{flex:1}
+.tb{background:rgba(255,255,255,.12);padding:.3em .8em;border-radius:.5em;white-space:nowrap}
+.tb.arm{background:#e8505b}
+#hMain{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;padding:.9em 1.6em 1em}
+.h-msg{margin:auto;font-size:1.6em;text-align:center;line-height:1.6}
+.laifu{display:flex;align-items:flex-end;gap:.5em;pointer-events:none}
+.laifu img,.qfoot>img{width:6em;aspect-ratio:1;object-fit:cover;border-radius:50%;background:#fff;box-shadow:0 0 0 .2em #ffd166,0 .3em .8em rgba(0,0,0,.45)}
+.laifu.talk img{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-.25em) rotate(-3deg)}}
+.bubble{background:#fff;color:#1d2b5a;border-radius:1em;padding:.5em .9em;font-weight:800;max-width:30em;position:relative;margin-bottom:2.4em;box-shadow:0 .3em 1em rgba(0,0,0,.35);line-height:1.45}
+.bubble::before{content:"";position:absolute;left:-.7em;bottom:.7em;border:.4em solid transparent;border-right-color:#fff}
+.gold{background:linear-gradient(#fffbe8,#ffd166 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-  .h-q { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.9em; }
-  .h-qhead { display: flex; align-items: center; gap: 1em; font-size: 1.05em; font-weight: 800; color: #cbd5e1; }
-  .h-qhead .num { color: #fde68a; font-size: 1.25em; }
-  .h-qhead .sp { flex: 1; }
-  .h-qhead .left { background: #7f1d1d; color: #fecaca; border-radius: 99em; padding: 0.15em 0.8em; }
-  .h-qmain { display: flex; align-items: center; gap: 1.2em; min-height: 0; }
-  .h-boss { width: 7.5em; height: 7.5em; object-fit: cover; border-radius: 0.9em; border: 0.15em solid #fbbf24; flex: none; background: #1e293b; }
-  .h-qtext { font-size: 2.5em; font-weight: 900; line-height: 1.35; color: #fff; text-shadow: 0 0.06em 0.2em rgba(0, 0, 0, 0.6); }
-  .h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1em; }
-  .h-card {
-    position: relative; background: linear-gradient(180deg, #fffdf5, #f1e9d2); color: #1c1917; border-radius: 1em;
-    padding: 0.9em 1em 1em; border: 0.2em solid #a16207; display: flex; flex-direction: column; gap: 0.45em;
-    transition: opacity 0.3s, transform 0.3s, filter 0.3s;
-  }
-  .h-card .hd { display: flex; align-items: center; gap: 0.5em; }
-  .h-card .lab { width: 1.9em; height: 1.9em; font-size: 1.25em; }
-  .h-card .nm { font-size: 1.3em; font-weight: 900; line-height: 1.3; }
-  .h-card .ds { font-size: 1.2em; line-height: 1.45; color: #3f3a33; }
-  .h-card .rv { display: none; font-size: 1em; font-weight: 800; }
-  .h-card .cnt { display: none; align-items: center; gap: 0.5em; font-weight: 900; font-size: 1.05em; }
-  .h-card .cnt .bar { flex: 1; height: 0.7em; background: #e7dfc8; border-radius: 99em; overflow: hidden; }
-  .h-card .cnt .bar i { display: block; height: 100%; width: 0; background: #64748b; border-radius: 99em; transition: width 0.8s ease-out; }
-  .h-q.reveal .h-card .rv, .h-q.reveal .h-card .cnt { display: flex; }
-  .h-q.reveal .h-card.ok { border-color: #16a34a; box-shadow: 0 0 0 0.25em rgba(34, 197, 94, 0.55), 0 0 2em rgba(34, 197, 94, 0.5); transform: translateY(-0.2em); }
-  .h-q.reveal .h-card.ok .rv { color: #15803d; }
-  .h-q.reveal .h-card.ok .cnt .bar i { background: #16a34a; }
-  .h-q.reveal .h-card.ng { opacity: 0.62; filter: saturate(0.5); }
-  .h-q.reveal .h-card.ng .rv { color: #b91c1c; }
-  .h-q.reveal .h-qtext { font-size: 1.7em; }
-  .h-q.reveal .h-boss { width: 5em; height: 5em; }
-  .h-qfoot { margin-top: auto; display: flex; align-items: center; gap: 1.2em; }
-  .h-timer { flex: 1; position: relative; height: 1.8em; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 99em; overflow: hidden; }
-  .h-timer i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #22c55e, #fbbf24); border-radius: 99em; }
-  .h-timer i.low { background: linear-gradient(90deg, #ef4444, #f97316); }
-  .h-timer span { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1em; text-shadow: 0 0 0.3em #000; }
-  .h-ans { font-size: 1.25em; font-weight: 800; white-space: nowrap; }
-  .h-ans b { color: #fde68a; font-size: 1.3em; }
-  .h-ready {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
-    background: rgba(2, 6, 23, 0.55); font-size: 2.2em; font-weight: 900; color: #fde68a; pointer-events: none;
-  }
-  .h-ready b { font-size: 3em; color: #fff; }
-  .h-rvrow { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 1.1em; min-height: 0; flex: 1; }
-  .h-keys, .h-fast { background: rgba(15, 23, 42, 0.82); border: 1px solid #334155; border-radius: 0.9em; padding: 0.7em 1em; overflow: hidden; min-height: 0; }
-  .h-q:not(.reveal) .h-cards { flex: 1; min-height: 0; max-height: 24em; }
-  .h-q:not(.reveal) .h-card { justify-content: center; gap: 0.6em; }
-  .h-q:not(.reveal) .h-card .nm { font-size: 1.6em; }
-  .h-q:not(.reveal) .h-card .ds { font-size: 1.5em; }
-  .h-q.reveal .h-card { padding: 0.7em 0.9em 0.8em; gap: 0.35em; }
-  .h-q.reveal .h-card .nm { font-size: 1.15em; }
-  .h-q.reveal .h-card .ds { font-size: 1.02em; }
-  .h-keys h4, .h-fast h4 { margin: 0 0 0.4em; color: #fde68a; font-size: 1.1em; }
-  .h-keys ul { margin: 0; padding-left: 1.2em; font-size: 1.45em; line-height: 1.5; }
-  .h-fast ol { margin: 0; padding-left: 1.5em; font-size: 1.35em; line-height: 1.5; }
-  .h-fast li span { color: #94a3b8; margin-left: 0.4em; }
-  .h-fast .none { color: #94a3b8; font-size: 1.1em; }
+.lob{flex:1;display:grid;grid-template-columns:auto 1fr;gap:2.2em;align-items:center;min-height:0}
+.lob-l{display:flex;flex-direction:column;align-items:center;gap:.6em}
+.lob-qr{background:#fff;border-radius:1em;padding:.7em;width:21em;box-shadow:0 0 0 .4em rgba(255,209,102,.6),0 1em 3em rgba(0,0,0,.5)}
+.lob-qr svg{display:block;width:100%;height:auto}
+.lob-code{font-size:1.2em;font-weight:800}
+.lob-code b{font-size:2em;letter-spacing:.15em;color:#ffd166;margin-left:.2em}
+.lob-r{display:flex;flex-direction:column;gap:.9em;min-width:0;height:100%;padding:.4em 0}
+.lob-title{font-size:3em;font-weight:900;line-height:1.15}
+.lob-sub{font-size:1.15em;opacity:.92;line-height:1.5}
+.lob-set{display:grid;grid-template-columns:auto 1fr;gap:.5em 1em;align-items:center;background:rgba(255,255,255,.08);border-radius:.8em;padding:.7em 1em}
+.seg{display:inline-flex;flex-wrap:wrap;border-radius:.5em;overflow:hidden;border:1px solid rgba(255,255,255,.3);justify-self:start}
+.seg button{padding:.3em .8em}
+.seg button.on{background:#ffd166;color:#3a2300;font-weight:800}
+.lob-info{grid-column:1/-1;opacity:.85}
+.chips{flex:1;min-height:3em;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.4em}
+.chip{background:rgba(255,255,255,.14);padding:.2em .7em;border-radius:1em;font-size:.95em;animation:pop .35s}
+.chip.off{opacity:.45}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.lob-go{display:flex;align-items:center;gap:1em}
+.lob-go .n{font-size:1.4em;font-weight:900}
 
-  .h-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.6em; }
-  .h-board h2 { margin: 0; font-size: 2em; color: #fde68a; text-align: center; }
-  .h-board .sub { text-align: center; color: #cbd5e1; font-size: 1.1em; }
-  .rows { display: flex; flex-direction: column; gap: 0.45em; width: min(70em, 100%); margin: 0 auto; }
-  .row {
-    display: grid; grid-template-columns: 3.2em 1fr 7em 7em; align-items: center; gap: 0.8em; padding: 0.45em 1em;
-    background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 0.7em; font-size: 1.35em; font-weight: 800;
-  }
-  .row .rk { font-size: 1.25em; text-align: center; }
-  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .ok { color: #86efac; text-align: right; }
-  .row .ms { color: #cbd5e1; text-align: right; font-weight: 700; }
-  .row.top1 { background: linear-gradient(90deg, rgba(251, 191, 36, 0.35), rgba(15, 23, 42, 0.85)); border-color: #fbbf24; }
-  .row.top2 { border-color: #cbd5e1; } .row.top3 { border-color: #d97706; }
-  .h-actions { display: flex; justify-content: flex-end; gap: 1em; margin-top: auto; }
+.intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;text-align:center}
+.intro .no{font-size:1.35em;color:#ffd166;font-weight:800;letter-spacing:.08em}
+.intro h1{font-size:5em;font-weight:900;animation:zoom .6s cubic-bezier(.2,1.6,.4,1) both;line-height:1.1}
+.intro .rule{font-size:1.6em;background:rgba(255,255,255,.12);padding:.45em 1.1em;border-radius:.8em}
+.intro .nq{font-size:1.2em;opacity:.85}
+@keyframes zoom{from{transform:scale(.3);opacity:0}}
+.foot{display:flex;align-items:flex-end;gap:1em;margin-top:.5em}
 
-  .h-final { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 0.8em; }
-  .h-final h2 { margin: 0; font-size: 2.3em; color: #fde68a; }
-  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 1.2em; }
-  .pod { width: 13em; text-align: center; }
-  .pod .who { font-size: 1.6em; font-weight: 900; margin-bottom: 0.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pod .st { color: #cbd5e1; font-weight: 700; margin-bottom: 0.4em; }
-  .pod .blk { border-radius: 0.8em 0.8em 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 0.3em; font-size: 2.6em; font-weight: 900; }
-  .pod.p1 .blk { background: linear-gradient(180deg, #fde68a, #d97706); color: #78350f; }
-  .pod.p2 .blk { background: linear-gradient(180deg, #e2e8f0, #94a3b8); color: #1e293b; }
-  .pod.p3 .blk { background: linear-gradient(180deg, #fdba74, #c2410c); color: #431407; }
-  .pod.p1 .blk { height: 3.6em; }
-  .pod.p2 .blk { height: 2.7em; }
-  .pod.p3 .blk { height: 2.1em; }
-  .h-final .rows { width: min(60em, 100%); }
-  .h-final .row { font-size: 1.15em; padding: 0.3em 1em; }
-  .h-final .more { max-height: 26vh; overflow: auto; width: min(60em, 100%); }
+.qhd{display:flex;align-items:center;gap:.6em}
+.tag{background:rgba(255,209,102,.18);color:#ffd166;border:1px solid rgba(255,209,102,.45);padding:.15em .7em;border-radius:1em;font-weight:800;white-space:nowrap}
+.tag.t2{background:rgba(255,255,255,.1);color:#dfe6ff;border-color:rgba(255,255,255,.25)}
+.ans-cnt{font-size:1.35em;font-weight:900}
+.qrow{display:flex;align-items:center;gap:1.1em;margin:.55em 0 .7em}
+.ring{position:relative;width:6em;height:6em;flex:0 0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(255,255,255,.15)}
+.ring .fg{stroke:#ffd166;stroke-linecap:round}
+.ring .fg.low{stroke:#ff5c5c}
+.ring .fg.rd{stroke:#8fa4ff}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.3em;font-weight:900}
+.ring b small{font-size:.42em;display:block}
+.qtext{flex:1;font-size:2.05em;font-weight:900;line-height:1.3;text-shadow:0 .1em .3em rgba(0,0,0,.4)}
+.qbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qfoot{display:flex;align-items:center;gap:1em;margin-top:.6em;min-height:3.2em}
+.qfoot>img{width:3.2em}
+.qfoot .laifu img{width:4.2em}
+.hint{font-size:1.15em;opacity:.9}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;width:100%}
+.card{position:relative;display:flex;align-items:center;gap:.6em;padding:.9em 1em 1.2em;border-radius:.9em;font-size:1.7em;font-weight:800;min-height:6.5em;color:#fff;box-shadow:0 .3em 0 rgba(0,0,0,.25);line-height:1.35;overflow:hidden}
+.rv .card{font-size:1.45em;min-height:5em}
+.card.c0{background:#e8505b}.card.c1{background:#2f80ed}.card.c2{background:#e8962b}
+.card .lab{background:rgba(255,255,255,.95);color:#222}
+.card.dim{opacity:.32;filter:grayscale(.5)}
+.card.win{box-shadow:0 0 0 .2em #fff,0 0 2em rgba(255,255,255,.65)}
+.card .n{position:absolute;right:.5em;bottom:.4em;font-size:.72em;background:rgba(0,0,0,.3);padding:.05em .55em;border-radius:1em}
+.card .bar{position:absolute;left:0;bottom:0;height:.32em;background:rgba(255,255,255,.8)}
+.items{display:flex;flex-direction:column;gap:.5em;width:min(100%,48em)}
+.item{display:flex;align-items:center;gap:.7em;background:rgba(255,255,255,.95);color:#1d2b5a;border-radius:.7em;padding:.5em .9em;font-size:1.4em;font-weight:800}
+.item .stp{width:1.75em;height:1.75em;border-radius:50%;background:#1d2b5a;color:#ffd166;display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto}
+.item .was{margin-left:auto;font-size:.72em;color:#7a84a6;display:flex;align-items:center;gap:.3em}
+.item .was .lab{font-size:.8em}
+.docwrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.15em}
+.docwrap .doc{max-width:44em}
+.ruler{width:min(100%,54em);padding:3.2em 1.2em .4em}
+.rtrack{position:relative}
+.rtrack.rv2{padding-top:3.2em}
+.rline{position:absolute;top:2.6em;bottom:0;width:.22em;background:#ffd166;transform:translateX(-50%);z-index:1;border-radius:.1em}
+.rbar{height:1em;border-radius:.5em;background:linear-gradient(90deg,#2f80ed,#22a868,#e8962b,#e8505b)}
+.rends{display:flex;justify-content:space-between;margin-top:.4em;font-size:1.35em;font-weight:800}
+.rflag{position:absolute;top:0;transform:translateX(-50%);background:#ffd166;color:#3a2300;font-weight:900;padding:.1em .6em;border-radius:.4em;font-size:1.5em;white-space:nowrap;z-index:2}
+.rflag::after{content:"";position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);border:.3em solid transparent;border-top-color:#ffd166}
+.bins{display:flex;align-items:flex-end;gap:3px;height:5.5em;margin-bottom:.25em}
+.bins i{flex:1;background:rgba(255,255,255,.55);border-radius:.25em .25em 0 0;min-height:3px}
+.bins i.hit{background:#ffd166}
+.rbig{font-size:3.2em;font-weight:900;text-align:center;margin-bottom:.2em}
+.rv{display:grid;grid-template-columns:1fr 17em;gap:1.2em;flex:1;min-height:0}
+.rv-main{display:flex;flex-direction:column;min-height:0}
+.keybox{background:rgba(255,255,255,.96);color:#1d2b5a;border-radius:.8em;padding:.6em 1em;margin-top:.7em;font-size:1.3em;font-weight:800;line-height:1.45}
+.keybox .law{font-size:.68em;color:#6a7394;font-weight:600;margin-top:.25em}
+.fast{background:rgba(0,0,0,.28);border-radius:.8em;padding:.7em .9em;display:flex;flex-direction:column;gap:.35em;align-self:start}
+.fast h3{color:#ffd166;font-size:1.1em}
+.fast .r{display:flex;justify-content:space-between;gap:.5em;font-size:1.1em}
+.fast .r b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fast .st{font-size:1.15em;font-weight:800;margin-top:.3em;border-top:1px solid rgba(255,255,255,.2);padding-top:.4em}
+.bd-title{text-align:center;font-size:2.4em;font-weight:900;margin:.1em 0 .45em}
+.board{width:min(100%,50em);margin:0 auto;display:flex;flex-direction:column;gap:.4em;flex:1;min-height:0}
+.brow{display:grid;grid-template-columns:3em 1fr 7em 4.5em;align-items:center;gap:.6em;background:rgba(255,255,255,.1);border-radius:.6em;padding:.38em .8em;font-size:1.35em;font-weight:800;animation:slide .4s both}
+.brow:nth-child(1){background:linear-gradient(90deg,rgba(255,209,102,.55),rgba(255,209,102,.14))}
+.brow:nth-child(2){background:linear-gradient(90deg,rgba(220,225,235,.42),rgba(220,225,235,.12))}
+.brow:nth-child(3){background:linear-gradient(90deg,rgba(230,150,90,.42),rgba(230,150,90,.12))}
+.brow .rk{text-align:center}
+.brow .nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brow .pt{text-align:right;color:#ffd166}
+.brow .dl{text-align:right;font-size:.8em}
+@keyframes slide{from{transform:translateX(-1.5em);opacity:0}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.2em;margin-top:.6em}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.25em;width:13em}
+.pod .nm{font-size:1.55em;font-weight:900;text-align:center;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pod .pt{color:#ffd166;font-weight:800;font-size:1.15em}
+.pod .blk{width:100%;border-radius:.6em .6em 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:3em;padding-top:.15em;font-weight:900;color:#3a2300}
+.pod.p1 .blk{height:2.6em;background:linear-gradient(#ffd166,#e0a400)}
+.pod.p2 .blk{height:1.9em;background:linear-gradient(#eef1f6,#aab2c5)}
+.pod.p3 .blk{height:1.45em;background:linear-gradient(#f2bd8d,#c47a3c)}
+.pod.p1{animation:rise .8s .9s both}.pod.p2{animation:rise .8s .5s both}.pod.p3{animation:rise .8s .1s both}
+@keyframes rise{from{transform:translateY(3em);opacity:0}}
+.rest{display:grid;grid-template-columns:repeat(2,1fr);gap:.3em 1.5em;width:min(100%,46em);margin:.8em auto 0;font-size:1.1em}
+.rest div{display:flex;gap:.6em}.rest b{color:#ffd166;margin-left:auto}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.confetti i{position:absolute;top:-2em;width:.6em;height:1.1em;border-radius:.15em;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(800deg)}}
 
-  .h-clear {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.5em;
-    background: rgba(2, 6, 23, 0.82); z-index: 5; cursor: pointer; animation: fadein 0.4s;
-  }
-  .h-clear img { width: 12em; height: 12em; object-fit: cover; border-radius: 1em; border: 0.2em solid #fbbf24; filter: grayscale(0.7) brightness(0.8); animation: shake 0.6s 0.2s; }
-  .h-clear .t1 { font-size: 3.2em; font-weight: 900; color: #fde68a; text-shadow: 0 0 0.5em rgba(251, 191, 36, 0.8); }
-  .h-clear .t2 { font-size: 1.5em; font-weight: 800; }
-  .h-clear .t3 { font-size: 1.6em; font-weight: 900; background: rgba(15, 23, 42, 0.9); border: 1px solid #fbbf24; border-radius: 0.6em; padding: 0.3em 0.9em; }
-  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-0.4em) rotate(-3deg); } 75% { transform: translateX(0.4em) rotate(3deg); } }
+/* ── 手機 ── */
+body.player{background:linear-gradient(#16296a,#0b1640 45%,#0a1030);min-height:100%;font-size:16px}
+html.fs-lg body.player{font-size:18.5px}
+#player{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:34em;margin:0 auto}
+.p-top{display:flex;align-items:center;gap:.6em;padding:.45em .8em;background:rgba(0,0,0,.28);font-size:.9em}
+.p-top .me{flex:1;text-align:center;font-weight:800;color:#ffd166;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.p-top button{background:rgba(255,255,255,.14);padding:.25em .6em;border-radius:.4em}
+#pMain{flex:1;display:flex;flex-direction:column;padding:.7em .75em 1em}
+.p-center{margin:auto;display:flex;flex-direction:column;align-items:center;gap:.8em;text-align:center;width:100%}
+.p-logo{width:6.5em}
+.p-center h1{font-size:1.6em;color:#ffd166}
+.p-msg{font-size:1.05em;opacity:.93;line-height:1.6}
+.p-msg.err{color:#ffb3b3}
+.p-field{width:100%;display:flex;flex-direction:column;gap:.3em;text-align:left}
+.p-field input{font:inherit;font-size:1.3em;padding:.55em .7em;border-radius:.5em;border:0;width:100%;color:#111}
+.p-tip{font-size:.85em;opacity:.8}
+.p-room b{font-size:1.6em;margin-left:.3em;letter-spacing:.1em;color:#ffd166}
+.p-wait .ok{font-size:3em}
+.p-wait .nm{font-size:1.5em;font-weight:900;color:#ffd166}
+.p-q{display:flex;flex-direction:column;gap:.55em;flex:1}
+.p-qhead{display:flex;align-items:center;gap:.5em;font-size:.88em}
+.p-qhead .rn{background:rgba(255,209,102,.2);color:#ffd166;padding:.1em .6em;border-radius:1em;font-weight:800}
+.p-qhead .t{font-weight:900;font-size:1.35em;color:#ffd166;min-width:2.2em;text-align:right;margin-left:auto}
+.p-qtext{font-size:1.15em;font-weight:800;line-height:1.45}
+.p-bar{height:.45em;background:rgba(255,255,255,.15);border-radius:.3em;overflow:hidden;flex:0 0 auto}
+.p-bar i{display:block;height:100%;background:#ffd166;width:100%}
+.p-bar i.low{background:#ff5c5c}
+.p-status{text-align:center;font-weight:700;min-height:1.4em;font-size:.98em;line-height:1.4}
+.p-ch{display:flex;flex-direction:column;gap:.55em}
+.p-btn{display:flex;align-items:center;gap:.6em;padding:.7em .8em;border-radius:.7em;color:#fff;font-size:1.05em;font-weight:800;text-align:left;min-height:3.3em;box-shadow:0 .2em 0 rgba(0,0,0,.25);width:100%;line-height:1.35}
+.p-btn.c0{background:#e8505b}.p-btn.c1{background:#2f80ed}.p-btn.c2{background:#e8962b}.p-btn.c3{background:#22a868}
+.p-btn .lab{background:#fff;color:#222}
+.p-btn[disabled]{opacity:.55}
+.locked .p-btn,.locked .p-item{opacity:.38}
+.locked .p-btn.picked,.locked .p-item.set{opacity:1}
+.locked .p-btn.picked{box-shadow:0 0 0 .2em #fff}
+.p-doc{font-size:.8em}
+.p-zb{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}
+.p-zb .p-btn{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.2em;padding:.4em .2em;min-height:3.6em;font-size:.82em}
+.p-items{display:flex;flex-direction:column;gap:.45em}
+.p-item{display:flex;align-items:center;gap:.55em;background:#fff;color:#1d2b5a;border-radius:.6em;padding:.55em .6em;font-weight:800;text-align:left;min-height:3em;width:100%;line-height:1.35}
+.p-item .ord{margin-left:auto;width:1.9em;height:1.9em;border-radius:50%;border:2px dashed #b0b8d0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;flex:0 0 auto}
+.p-item.set .ord{background:#2f80ed;border:2px solid #2f80ed}
+.p-row{display:flex;gap:.6em}
+.p-row .btn{flex:1}
+.p-num{display:flex;flex-direction:column;gap:.6em;align-items:center}
+.p-val{font-size:3em;font-weight:900;color:#ffd166;line-height:1.1}
+.p-val small{font-size:.42em;margin-left:.2em;color:#fff}
+.p-num input[type=range]{width:100%;height:2.6em;accent-color:#ffd166}
+.p-step{display:flex;gap:1.2em;align-items:center}
+.p-step button{width:3em;height:3em;border-radius:50%;font-size:1.4em;font-weight:900;background:rgba(255,255,255,.16)}
+.p-ends{display:flex;justify-content:space-between;width:100%;font-size:.85em;opacity:.8}
+.p-rv{display:flex;flex-direction:column;gap:.65em}
+.p-res{font-size:1.45em;font-weight:900;text-align:center;padding:.45em;border-radius:.7em}
+.p-res.ok{background:rgba(61,220,132,.2);color:#8dffbf}
+.p-res.ng{background:rgba(255,92,92,.18);color:#ffb8b8}
+.p-res.mid{background:rgba(255,209,102,.18);color:#ffd166}
+.p-res.none{background:rgba(255,255,255,.1)}
+.p-res small{display:block;font-size:.58em;font-weight:700;margin-top:.15em}
+.p-ans{background:rgba(255,255,255,.96);color:#1d2b5a;border-radius:.7em;padding:.55em .8em;line-height:1.5}
+.p-ans .cap{font-size:.8em;color:#6a7394;font-weight:700}
+.p-ans .nm{font-weight:900;display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+.p-ans ol{padding-left:1.4em;font-weight:800}
+.p-ans .mine{font-size:.85em;color:#6a7394;margin-top:.2em}
+.p-key{background:rgba(255,209,102,.13);border:1px solid rgba(255,209,102,.4);border-radius:.7em;padding:.55em .8em;line-height:1.55}
+.p-key b{color:#ffd166}
+.p-key .law{font-size:.85em;opacity:.8;margin-top:.25em}
+.p-rank{text-align:center}
+.p-rank .big{font-size:1.55em;font-weight:900;color:#ffd166}
+.p-rank .sm{font-size:.9em;opacity:.85}
+.p-hint{text-align:center;opacity:.7;font-size:.9em}
+.p-final .medal{font-size:4em}
+.p-final .big{font-size:2em;font-weight:900;color:#ffd166}
+.top3{background:rgba(255,255,255,.1);border-radius:.7em;padding:.55em 1em;line-height:1.8}
+.p-intro .no{color:#ffd166;font-weight:800}
+.p-intro h2{font-size:2.1em;color:#fff}
 
-  /* =================== 手機（專職） =================== */
-  html.player-root { font-size: 17px; }
-  html.player-root.fs-lg { font-size: 19.5px; }
-  body.player { background: linear-gradient(180deg, #13294b 0%, #0b1a2e 100%); min-height: 100%; }
-  #player { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-  .p-top {
-    display: flex; align-items: center; gap: 0.6em; padding: 0.5em 0.8em; padding-top: max(0.5em, env(safe-area-inset-top));
-    background: rgba(2, 6, 23, 0.55); font-size: 0.85em; font-weight: 700; color: #cbd5e1;
-  }
-  .p-top .me { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fde68a; }
-  .p-top button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5em; padding: 0.15em 0.55em; font-weight: 800; }
-  #pMain { flex: 1; display: flex; flex-direction: column; padding: 0.9em 0.9em max(0.9em, env(safe-area-inset-bottom)); position: relative; }
-  .p-center { margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.7em; }
-  .p-center h1 { margin: 0; font-size: 1.5em; color: #fde68a; }
-  .p-logo { width: 5.5em; height: 5.5em; border-radius: 50%; object-fit: cover; background: #fff; }
-  .p-room { font-size: 1.05em; font-weight: 800; }
-  .p-room b { color: #fde68a; font-size: 1.3em; letter-spacing: 0.1em; margin-left: 0.3em; }
-  .p-field { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 0.35em; }
-  .p-field label { font-weight: 800; }
-  .p-field input {
-    width: 100%; font: inherit; font-size: 1.2em; padding: 0.55em 0.7em; border-radius: 0.6em; border: 2px solid #475569;
-    background: #f8fafc; color: #0f172a;
-  }
-  .p-tip { font-size: 0.85em; color: #94a3b8; }
-  .p-msg { font-size: 1.05em; line-height: 1.6; color: #e2e8f0; }
-  .p-msg.err { color: #fecaca; }
-  .p-center .btn { width: 100%; }
-  .p-wait .ok { font-size: 3.2em; }
-  .p-wait .nm { font-size: 1.4em; font-weight: 900; color: #fde68a; }
-  .p-wait .cnt { color: #cbd5e1; }
-
-  .p-q { flex: 1; display: flex; flex-direction: column; gap: 0.6em; position: relative; }
-  .p-qhead { display: flex; align-items: center; font-weight: 800; color: #cbd5e1; font-size: 0.95em; }
-  .p-qhead .sp { flex: 1; }
-  .p-qhead .t { font-size: 1.5em; font-weight: 900; color: #fde68a; min-width: 2.2em; text-align: right; }
-  .p-qtext { font-size: 1.15em; font-weight: 900; line-height: 1.45; color: #fff; }
-  .p-cards { display: flex; flex-direction: column; gap: 0.55em; flex: 1; }
-  .p-card {
-    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.25em; text-align: left; width: 100%;
-    background: linear-gradient(180deg, #fffdf5, #f1e9d2); color: #1c1917; border: 0.16em solid #a16207;
-    border-radius: 0.9em; padding: 0.55em 0.75em; min-height: 5.6em; transition: opacity 0.2s, transform 0.15s;
-  }
-  .p-card .hd { display: flex; align-items: center; gap: 0.45em; }
-  .p-card .lab { width: 1.75em; height: 1.75em; font-size: 1.05em; }
-  .p-card .nm { font-weight: 900; font-size: 1.1em; line-height: 1.3; }
-  .p-card .ds { font-size: 1.02em; line-height: 1.4; color: #3f3a33; }
-  .p-card:disabled { cursor: default; }
-  .p-card.dim { opacity: 0.35; }
-  .p-card.picked { border-color: #2563eb; box-shadow: 0 0 0 0.2em rgba(59, 130, 246, 0.6); transform: scale(1.01); }
-  .p-cards.locked .p-card:not(.picked) { opacity: 0.35; }
-  .p-bar { height: 0.55em; background: rgba(15, 23, 42, 0.9); border-radius: 99em; overflow: hidden; }
-  .p-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #fbbf24); }
-  .p-bar i.low { background: linear-gradient(90deg, #ef4444, #f97316); }
-  .p-status { min-height: 1.5em; text-align: center; font-weight: 800; color: #e2e8f0; }
-  .p-ready {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
-    background: rgba(11, 26, 46, 0.6); font-size: 1.6em; font-weight: 900; color: #fde68a; border-radius: 0.8em;
-  }
-  .p-ready b { font-size: 2.6em; color: #fff; }
-
-  .p-rv { flex: 1; display: flex; flex-direction: column; gap: 0.7em; }
-  .p-res { text-align: center; font-size: 1.6em; font-weight: 900; padding: 0.45em; border-radius: 0.8em; }
-  .p-res.ok { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 2px solid #16a34a; }
-  .p-res.ng { background: rgba(220, 38, 38, 0.2); color: #fecaca; border: 2px solid #dc2626; }
-  .p-res.none { background: rgba(100, 116, 139, 0.25); color: #e2e8f0; border: 2px solid #64748b; }
-  .p-res small { display: block; font-size: 0.55em; font-weight: 800; color: #e2e8f0; margin-top: 0.15em; }
-  .p-ans { background: #fffdf5; color: #1c1917; border-radius: 0.8em; padding: 0.6em 0.8em; border: 0.16em solid #16a34a; }
-  .p-ans .cap { font-size: 0.8em; font-weight: 800; color: #15803d; }
-  .p-ans .nm { font-weight: 900; font-size: 1.05em; margin: 0.15em 0; display: flex; align-items: center; gap: 0.4em; }
-  .p-ans .nm .lab { width: 1.6em; height: 1.6em; font-size: 0.9em; }
-  .p-ans .law { font-size: 0.85em; color: #57534e; }
-  .p-why { background: rgba(254, 243, 199, 0.95); color: #422006; border-radius: 0.8em; padding: 0.6em 0.8em; font-size: 0.95em; line-height: 1.5; }
-  .p-why b { display: block; margin-bottom: 0.15em; }
-  .p-rank { margin-top: auto; text-align: center; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 0.8em; padding: 0.6em; }
-  .p-rank .big { font-size: 1.5em; font-weight: 900; color: #fde68a; }
-  .p-rank .sm { color: #cbd5e1; font-size: 0.9em; margin-top: 0.15em; }
-  .p-hint { text-align: center; color: #94a3b8; font-size: 0.85em; }
-  .p-final .medal { font-size: 3.5em; }
-  .p-final .big { font-size: 2em; font-weight: 900; color: #fde68a; }
-  .p-final .top3 { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 0.8em; padding: 0.6em 0.9em; width: 100%; text-align: left; line-height: 1.8; font-weight: 800; }
-
-  /* 來福好友確認 */
-  .gate { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.88); padding: 1em; }
-  .gate.open { display: flex; }
-  .gate-box { width: min(24em, 100%); background: #fffdf5; color: #1c1917; border-radius: 1em; padding: 1.1em; text-align: center; display: flex; flex-direction: column; gap: 0.7em; align-items: center; }
-  .gate-box img { width: 4.5em; height: 4.5em; border-radius: 50%; object-fit: cover; }
-  .gate-box h2 { margin: 0; font-size: 1.2em; }
-  .gate-box .btn { width: 100%; display: block; text-decoration: none; text-align: center; }
-  .gate-box .lnk { background: none; border: 0; color: #2563eb; text-decoration: underline; font-size: 0.9em; }
-  .gate-box .hint { font-size: 0.85em; color: #57534e; line-height: 1.5; }
-  .gate-box .note { font-size: 0.9em; color: #b45309; font-weight: 800; }
-  .gate-box .qrw svg { width: 12em; height: 12em; display: block; margin: 0 auto; }
+/* ── 來福好友檢查 ── */
+.gate{position:fixed;inset:0;z-index:40;background:rgba(6,12,40,.94);display:none;align-items:center;justify-content:center;padding:1em}
+.gate.open{display:flex}
+.gate-box{background:#fff;color:#1d2b5a;border-radius:1em;padding:1.2em 1.1em;max-width:24em;width:100%;display:flex;flex-direction:column;align-items:center;gap:.7em;text-align:center;font-size:16px}
+.gate-box img{width:5.5em}
+.gate-box h2{font-size:1.2em}
+.gate .hint{font-size:.92em;color:#4a5578;line-height:1.55}
+.gate .note{font-size:.92em;color:#c0392b;font-weight:700}
+.gate .qrw{width:13em;background:#fff;padding:.3em}
+.gate .qrw svg{width:100%;height:auto;display:block}
+.gate .btn.ghost{color:#1d2b5a;border-color:#c9cfe4}
+.gate .lnk{color:#2f6fd6}
 </style>
 </head>
 <body>
@@ -311,18 +313,19 @@
 </div>
 
 <script src="js/qrcode.js"></script>
-<script src="data/quiz_data.js"></script>
 <script>
 (function () {
   'use strict';
-  var DATA = window.QUIZ_DATA;
   var CFG = {
     liffId: '2009715141-thOjnduW',                // LINE 入口「儲互社研習搶答」（頻道 2009715141，profile、加好友 aggressive）
     host: 'cu-quiz-live.pages.dev',               // 只在正式網址確認來福好友
     addUrl: 'https://line.me/R/ti/p/@721byaqh',   // 來福（儲蓄互助社｜生活圈）
     sdk: 'https://static.line-scdn.net/liff/edge/2/sdk.js'
   };
-  var LABELS = ['甲', '乙', '丙'];
+  var LABELS = ['甲', '乙', '丙', '丁', '戊'];
+  var SECS = { choice: 20, order: 30, spot: 30, number: 20 };   // 每題作答秒數（寬鬆再加 10 秒）
+  var HINT = { choice: '👆 手機上選甲、乙、丙', order: '👆 手機上依序點出正確順序', spot: '👆 手機上點有問題的那一區', number: '👆 手機上拉桿猜數字' };
+  var DATA = null;
 
   // ---------------- 小工具
   function $(id) { return document.getElementById(id); }
@@ -332,6 +335,8 @@
     });
   }
   function sec1(ms) { return (Math.round((ms || 0) / 100) / 10).toFixed(1); }
+  function pts(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtNum(v) { return (Math.round(v * 100) / 100).toString(); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function randId(n) {
@@ -340,28 +345,31 @@
     for (var i = 0; i < n; i++) s += a[b[i] % a.length];
     return s;
   }
+  function shuffle(a) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function wsBase() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host; }
   var clock = { off: 0 };
   function snow() { return Date.now() + clock.off; }
   function noteTime(t) { if (typeof t === 'number') clock.off = t - Date.now(); }
-  function labHtml(k) { return '<span class="lab lab' + k + '">' + LABELS[k] + '</span>'; }
+  function labHtml(k, cls) { return '<span class="lab lab' + k + (cls ? ' ' + cls : '') + '">' + LABELS[k] + '</span>'; }
+  function delta(d) { return d > 0 ? '<span class="up">▲' + d + '</span>' : d < 0 ? '<span class="down">▼' + (-d) + '</span>' : '<span class="same">－</span>'; }
+  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
   // 內容太多就把字縮小，直到放得下（大螢幕不捲動）
   function fitBox(el, minEm) {
     if (!el) return;
     el.style.fontSize = '';
     var size = 1, guard = 0;
-    while (guard++ < 14 && el.scrollHeight > el.clientHeight + 1 && size > (minEm || 0.6)) {
+    while (guard++ < 20 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && size > (minEm || 0.6)) {
       size -= 0.05;
       el.style.fontSize = size.toFixed(2) + 'em';
     }
   }
-
+  function within(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
   function getInfo(code) {
     return fetch('/api/room/' + code + '/info', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }
-
   // QR code（SVG，留 4 格白邊）
   function qrSvg(text) {
     var q = qrcode(0, 'M');
@@ -383,6 +391,35 @@
   function joinUrl(code) {
     if (CFG.liffId) return 'https://liff.line.me/' + CFG.liffId + '?room=' + code;
     return location.origin + location.pathname + '?room=' + code;
+  }
+
+  // 找錯的文件（大螢幕、手機共用）。o.tap：區塊可以點；o.reveal：錯的那一區；o.counts：每區幾人；o.pick：自己選的
+  function docHtml(doc, o) {
+    o = o || {};
+    // 可以點的區塊用 div（button 裡面不能放表格）
+    var zone = function (z, i) {
+      var cls = 'zone';
+      if (o.reveal != null && o.reveal >= 0) cls += i === o.reveal ? ' bad' : ' okz';
+      if (o.pick === i) cls += ' pick';
+      var inner = '';
+      if (doc.kind === 'four') {
+        var b = z.ballot || {};
+        inner = '<table>' + (doc.cands || []).map(function (c, k) {
+          var m = (b.marks || [])[k] || 0;
+          return '<tr><td class="mk"' + (b.pencil ? ' style="color:#8a8a8a"' : '') + '>' + (m >= 2 ? '○○' : m === 1 ? '○' : '') + '</td><td>' + esc(c) + '</td></tr>';
+        }).join('') + '</table>' + (b.sign ? '<div class="hand">' + esc(b.sign) + '</div>' : '') + (b.extra ? '<div class="hand">' + esc(b.extra) + '</div>' : '');
+      } else {
+        (z.lines || []).forEach(function (l) { inner += '<div class="ln">' + esc(l) + '</div>'; });
+        if (z.cands) inner += '<table><tr><th>圈選處</th><th>編號</th><th>候選人</th></tr>' + z.cands.map(function (c, k) { return '<tr><td></td><td>' + (k + 1) + '</td><td>' + esc(c) + '</td></tr>'; }).join('') + '</table>';
+        if (z.stamps) inner += '<div>' + z.stamps.map(function (s) { return '<span class="stamp">' + esc(s) + '</span>'; }).join('') + '</div>';
+      }
+      var cnt = o.counts ? '<span class="cnt">' + (o.counts[i] || 0) + ' 人</span>' : '';
+      return '<div class="' + cls + '" data-z="' + i + '"' + (o.tap ? ' role="button" tabindex="0"' : '') + '>' + labHtml(i, 'zl') +
+        '<span class="zn">' + esc(z.name) + '</span>' + inner + cnt + '</div>';
+    };
+    var title = doc.title ? '<div class="doc-title">' + esc(doc.title) + '</div>' : '';
+    if (doc.kind === 'four') return '<div class="doc four">' + title + '<div class="grid4">' + doc.zones.map(zone).join('') + '</div></div>';
+    return '<div class="doc">' + title + doc.zones.map(zone).join('') + '</div>';
   }
 
   // ---------------- 連線（斷線自動重連，每 20 秒 ping 一次）
@@ -430,16 +467,17 @@
   var ROOM = String(params.get('room') || stateRoom || '').replace(/\D/g, '').slice(0, 4);
 
   // =====================================================================
-  //  大螢幕（講師）
+  //  大螢幕：聲音（來福語音、配樂、音效都只在大螢幕播）
   // =====================================================================
-  var AU = { ctx: null, master: null, bgmGain: null, voiceGain: null, cache: {}, bgm: null, bgmName: '', voiceSeq: 0, voiceSrc: null, on: true };
+  var AU = { ctx: null, master: null, bgmGain: null, voiceGain: null, cache: {}, bgm: null, bgmName: '', voiceSeq: 0, voiceSrc: null, on: true, talking: false };
+  var BGM = { lobby: ['bgm_lobby'], think: ['bgm_think'], rank: ['bgm_rank'], final: ['bgm_final'] };
   function ac() {
     if (!AU.ctx) {
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       AU.ctx = new C();
       AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
-      AU.bgmGain = AU.ctx.createGain(); AU.bgmGain.gain.value = 0.22; AU.bgmGain.connect(AU.master);
+      AU.bgmGain = AU.ctx.createGain(); AU.bgmGain.gain.value = 0.2; AU.bgmGain.connect(AU.master);
       AU.voiceGain = AU.ctx.createGain(); AU.voiceGain.gain.value = 1; AU.voiceGain.connect(AU.master);
     }
     if (AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) {} }
@@ -453,445 +491,558 @@
     }
     return AU.cache[url];
   }
-  function prefetch(urls) { if (!ac()) return; urls.forEach(function (u) { if (u) loadBuf(u).catch(function () {}); }); }
-  function stopVoice() { AU.voiceSeq++; if (AU.voiceSrc) { try { AU.voiceSrc.stop(); } catch (e) {} AU.voiceSrc = null; } duck(false); }
-  function duck(on) { if (AU.bgmGain && AU.ctx) AU.bgmGain.gain.setTargetAtTime(on ? 0.06 : 0.22, AU.ctx.currentTime, 0.15); }
-  function playVoices(urls) {
+  function vurl(f) { return f ? 'assets_voice/' + f : null; }
+  function talk(on) { AU.talking = on; var l = document.querySelector('#hMain .laifu'); if (l) l.classList.toggle('talk', on); }
+  function stopVoice() { AU.voiceSeq++; if (AU.voiceSrc) { try { AU.voiceSrc.stop(); } catch (e) {} AU.voiceSrc = null; } duck(false); talk(false); }
+  function duck(on) { if (AU.bgmGain && AU.ctx) AU.bgmGain.gain.setTargetAtTime(on ? 0.05 : 0.2, AU.ctx.currentTime, 0.15); }
+  function playVoices(files) {
     stopVoice();
     if (!AU.on || !ac()) return;
-    var my = AU.voiceSeq, list = urls.filter(Boolean), i = 0;
+    var my = AU.voiceSeq, list = files.filter(Boolean).map(vurl), i = 0;
     var next = function () {
-      if (my !== AU.voiceSeq || i >= list.length) { if (my === AU.voiceSeq) duck(false); return; }
+      if (my !== AU.voiceSeq || i >= list.length) { if (my === AU.voiceSeq) { duck(false); talk(false); } return; }
       var u = list[i++];
       loadBuf(u).then(function (buf) {
         if (my !== AU.voiceSeq) return;
         var s = AU.ctx.createBufferSource(); s.buffer = buf; s.connect(AU.voiceGain);
-        AU.voiceSrc = s; duck(true);
-        s.onended = function () { if (AU.voiceSrc === s) AU.voiceSrc = null; setTimeout(next, 250); };
+        AU.voiceSrc = s; duck(true); talk(true);
+        s.onended = function () { if (AU.voiceSrc === s) AU.voiceSrc = null; setTimeout(next, 220); };
         s.start();
       }).catch(next);
     };
     next();
   }
-  function playBgm(name, loop) {
-    if (AU.bgmName === name && AU.bgm) return;
+  function say(keys) { if (!DATA) return; playVoices(keys.map(function (k) { return DATA.say[k] && DATA.say[k].v; })); }
+  function sayText(k) { return DATA && DATA.say[k] ? DATA.say[k].text : ''; }
+  // 語音檔先載好，回傳秒數（沒有語音或載不到就回 0）
+  function voiceDur(file) {
+    if (!AU.on || !file || !ac()) return Promise.resolve(0);
+    return within(loadBuf(vurl(file)), 1500).then(function (b) { return b.duration || 0; }, function () { return 0; });
+  }
+  function playBgm(slot) {
+    if (AU.bgmName === slot && AU.bgm) return;
     if (AU.bgm) { try { AU.bgm.stop(); } catch (e) {} AU.bgm = null; }
-    AU.bgmName = name;
-    if (!name || !AU.on || !ac()) return;
-    loadBuf('assets_audio/' + name + '.mp3').then(function (buf) {
-      if (AU.bgmName !== name || !AU.on) return;
-      var s = AU.ctx.createBufferSource(); s.buffer = buf; s.loop = loop !== false; s.connect(AU.bgmGain); s.start();
-      AU.bgm = s;
-    }).catch(function () {});
+    AU.bgmName = slot;
+    if (!slot || !AU.on || !ac()) return;
+    var names = BGM[slot] || [], i = 0;
+    var tryNext = function () {
+      if (i >= names.length || AU.bgmName !== slot) return;
+      loadBuf('assets_audio/' + names[i++] + '.mp3').then(function (buf) {
+        if (AU.bgmName !== slot || !AU.on || AU.bgm) return;
+        var s = AU.ctx.createBufferSource(); s.buffer = buf; s.loop = slot !== 'final'; s.connect(AU.bgmGain); s.start();
+        AU.bgm = s;
+      }).catch(tryNext);
+    };
+    tryNext();
   }
   function sfx(type) {
     if (!AU.on || !ac()) return;
-    var t = AU.ctx.currentTime, o = AU.ctx.createOscillator(), g = AU.ctx.createGain();
-    var f = { tick: 880, go: 660, reveal: 523, join: 1046 }[type] || 600;
-    o.type = type === 'reveal' ? 'triangle' : 'sine';
-    o.frequency.setValueAtTime(f, t);
-    if (type === 'reveal') { o.frequency.setValueAtTime(659, t + 0.12); o.frequency.setValueAtTime(784, t + 0.24); }
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(type === 'tick' ? 0.12 : 0.22, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + (type === 'reveal' ? 0.6 : 0.18));
-    o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.7);
-  }
-
-  var H = { code: '', key: '', conn: null, plan: [], idx: -1, secs: 30, sel: null, players: [], online: 0, st: null,
-    voicedSeq: 0, revealedSeq: 0, raf: 0, lastTick: -1, endArmT: 0, fails: 0, chips: {} };
-  var HKEY = 'cuql_host_v1';
-  function saveHost() { lsSet(HKEY, JSON.stringify({ code: H.code, key: H.key, plan: H.plan, idx: H.idx, secs: H.secs, sel: H.sel, t: Date.now() })); }
-  function hMain(html) { $('hMain').innerHTML = html; }
-
-  function createRoom() {
-    var tries = 0;
-    var attempt = function () {
-      tries++;
-      var code = String(1000 + Math.floor(Math.random() * 9000));
-      return fetch('/api/room/' + code + '/create', { method: 'POST', cache: 'no-store' }).then(function (r) {
-        if (r.status === 409 && tries < 12) return attempt();
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      });
+    var t = AU.ctx.currentTime;
+    var tone = function (f, at, dur, vol, wave) {
+      var o = AU.ctx.createOscillator(), g = AU.ctx.createGain();
+      o.type = wave || 'sine'; o.frequency.setValueAtTime(f, t + at);
+      g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(g); g.connect(AU.master); o.start(t + at); o.stop(t + at + dur + 0.05);
     };
-    return attempt();
+    if (type === 'tick') tone(880, 0, 0.12, 0.1);
+    else if (type === 'join') tone(1046, 0, 0.15, 0.12);
+    else if (type === 'go') { tone(523, 0, 0.12, 0.18, 'triangle'); tone(784, 0.1, 0.25, 0.18, 'triangle'); }
+    else if (type === 'reveal') { tone(523, 0, 0.2, 0.2, 'triangle'); tone(659, 0.12, 0.2, 0.2, 'triangle'); tone(784, 0.24, 0.45, 0.22, 'triangle'); }
+    else if (type === 'fanfare') { [523, 659, 784, 1046].forEach(function (f, k) { tone(f, k * 0.15, 0.5, 0.18, 'triangle'); }); }
   }
 
+  // =====================================================================
+  //  大螢幕（講師）
+  // =====================================================================
+  var H = { code: '', key: '', conn: null, plan: [], idx: -1, sel: { half: 'all', per: 5, slow: false }, players: [], online: 0, st: null,
+    shown: '', raf: 0, lastTick: -1, endArmT: 0, chips: {}, prevTop: '', unlocked: false, saidOpen: false, answered: 0 };
+  var HKEY = 'cuql2_host';
+  function saveHost() { lsSet(HKEY, JSON.stringify({ code: H.code, key: H.key, plan: H.plan, idx: H.idx, sel: H.sel, prevTop: H.prevTop, t: Date.now() })); }
+  function hMain(html) { $('hMain').innerHTML = html; }
+  function hsend(obj) { if (H.conn && H.conn.send(obj)) return true; toast('連線中斷，正在重連…請再按一次'); return false; }
+  function qById(id) { for (var i = 0; i < DATA.questions.length; i++) if (DATA.questions[i].id === id) return DATA.questions[i]; return null; }
+  function halfOf(id) { for (var i = 0; i < DATA.meta.halves.length; i++) if (DATA.meta.halves[i].id === id) return DATA.meta.halves[i]; return null; }
+  function roundOf(type) { for (var i = 0; i < DATA.meta.rounds.length; i++) if (DATA.meta.rounds[i].type === type) return DATA.meta.rounds[i]; return null; }
+  function laifuHtml(text, talkNow) {
+    return '<div class="laifu' + (talkNow ? ' talk' : '') + '"><img src="assets_art/laifu_dog.webp" alt="">' + (text ? '<div class="bubble">' + esc(text) + '</div>' : '') + '</div>';
+  }
+
+  function loadData(cb) {
+    var s = document.createElement('script');
+    s.src = 'data/party_data.js';
+    s.onload = function () { DATA = window.PARTY_DATA; if (DATA && DATA.questions) cb(); else hMain('<div class="h-msg">題目沒有載到，請重新整理。</div>'); };
+    s.onerror = function () { hMain('<div class="h-msg">題目沒有載到，請重新整理。</div>'); };
+    document.head.appendChild(s);
+  }
   function hostStart() {
-    document.documentElement.className = 'host-root';
     document.body.className = 'host';
     $('host').classList.remove('hide');
-    var saved = null;
-    try { saved = JSON.parse(lsGet(HKEY) || 'null'); } catch (e) {}
-    H.sel = (saved && saved.sel && saved.sel.length === DATA.stages.length) ? saved.sel : DATA.stages.map(function () { return true; });
-    H.secs = (saved && [20, 30, 45].indexOf(saved.secs) >= 0) ? saved.secs : 30;
     bindHostTop();
-    document.addEventListener('keydown', hostKey);
-    if (saved && saved.code && saved.key && Date.now() - saved.t < 10 * 3600e3 && params.get('new') == null) {
-      getInfo(saved.code).then(function (info) {
-        if (info && info.exists) {
-          H.code = saved.code; H.key = saved.key; H.plan = saved.plan || []; H.idx = typeof saved.idx === 'number' ? saved.idx : -1;
-          hostConnect();
-        } else hostNewRoom();
-      });
-    } else hostNewRoom();
-  }
-  function hostNewRoom() {
-    hMain('<div class="h-msg">⏳ 正在開房間…</div>');
-    createRoom().then(function (j) {
-      H.code = j.code; H.key = j.hostKey; H.plan = []; H.idx = -1; H.st = null; H.players = []; H.chips = {};
-      saveHost(); hostConnect();
-    }).catch(function () {
-      hMain('<div class="h-msg">😵 開不了房間，請確認網路後按 F5 重新整理。</div>');
+    loadData(function () {
+      var saved = null;
+      try { saved = JSON.parse(lsGet(HKEY) || 'null'); } catch (e) {}
+      if (!params.has('new') && saved && saved.code && saved.key && Date.now() - saved.t < 12 * 3600e3) {
+        getInfo(saved.code).then(function (info) {
+          if (info && info.exists && info.v === 2) {
+            H.code = saved.code; H.key = saved.key; H.plan = saved.plan || []; H.idx = saved.idx == null ? -1 : saved.idx;
+            H.sel = saved.sel || H.sel; H.prevTop = saved.prevTop || '';
+            hostConnect();
+          } else createRoom();
+        });
+      } else createRoom();
     });
   }
+  function createRoom(tries) {
+    tries = tries || 0;
+    if (tries > 12) { hMain('<div class="h-msg">開不了房間，請重新整理再試一次。</div>'); return; }
+    var code = String(1000 + Math.floor(Math.random() * 9000));
+    fetch('/api/room/' + code + '/create', { method: 'POST' }).then(function (r) {
+      if (r.status === 409) { createRoom(tries + 1); return null; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j) return;
+      H.code = j.code; H.key = j.hostKey; H.plan = []; H.idx = -1; H.prevTop = '';
+      saveHost();
+      try { history.replaceState(null, '', location.pathname + '?host'); } catch (e) {}
+      hostConnect();
+    }).catch(function () { setTimeout(function () { createRoom(tries + 1); }, 1500); });
+  }
   function hostConnect() {
-    if (H.conn) H.conn.close();
-    H.fails = 0;
     $('hCode').textContent = H.code;
-    H.conn = new Conn(function () { return wsBase() + '/api/room/' + H.code + '/ws?role=host&key=' + encodeURIComponent(H.key); },
-      onHostMsg, function (s) {
-        setDot('hDot', s);
-        if (s === 'open') H.fails = 0;
-        if (s === 'closed' && ++H.fails >= 4) {
-          getInfo(H.code).then(function (info) { if (info && !info.exists && (!H.st || H.st.phase === 'lobby' || H.st.phase === 'final')) hostNewRoom(); });
-        }
-      });
+    if (H.conn) H.conn.close();
+    H.conn = new Conn(function () { return wsBase() + '/api/room/' + H.code + '/ws?role=host&key=' + H.key; }, onHostMsg, function (s) { setDot('hDot', s); });
     H.conn.open();
   }
   function onHostMsg(m) {
     if (m.t === 'state') {
       noteTime(m.now);
-      var prev = H.st;
       H.st = m;
-      if (m.q && m.q.num) H.idx = m.q.num - 1;
-      H.online = m.online;
-      $('hOnlineTop').textContent = H.online;
-      hostRender(prev);
+      $('hOnlineTop').textContent = m.online;
+      hostRender();
     } else if (m.t === 'host') {
-      H.players = m.players || []; H.online = m.online || 0;
-      $('hOnlineTop').textContent = H.online;
-      if (H.st && H.st.phase === 'lobby') renderChips();
-      if (H.st && H.st.phase === 'final') renderFinal();
-      updAnswered();
-    } else if (m.t === 'count') {
-      H.online = m.online; $('hOnlineTop').textContent = H.online; updAnswered();
+      var before = H.players.length;
+      H.players = m.players; H.online = m.online;
+      $('hOnlineTop').textContent = m.online;
+      if (H.st && H.st.phase === 'lobby') { renderChips(); if (m.players.length > before) sfx('join'); }
+      var a = $('hAnsN'); if (a) a.textContent = H.online;
     } else if (m.t === 'answered') {
-      if (H.st && H.st.q && H.st.q.seq === m.seq) { H.st.q.answered = m.n; H.online = m.online; updAnswered(); }
+      H.answered = m.n;
+      var e = $('hAns'); if (e) e.textContent = '📨 ' + m.n + '／' + m.online + ' 人';
+    } else if (m.t === 'count') {
+      $('hOnlineTop').textContent = m.online;
+    } else if (m.t === 'err') {
+      toast('出題失敗：' + m.why);
     } else if (m.t === 'closed' || m.t === 'gone') {
       hostClosed();
     }
   }
-  function hostRender(prev) {
-    var st = H.st, ph = st.phase;
+  function hostRender() {
+    var st = H.st;
+    if (!st) return;
+    var key = st.phase + ':' + (st.q ? st.q.seq : '') + ':' + (st.phase === 'intro' && st.intro ? st.intro.title : '') + ':' + (st.boardTitle || '');
+    if (key === H.shown) { if (st.phase === 'lobby') renderChips(); return; }
+    var prev = H.shown; H.shown = key;
     cancelAnimationFrame(H.raf);
-    if (ph === 'lobby') { renderLobby(); playBgm('bgm_map'); return; }
-    if (ph === 'question') {
-      if (!prev || prev.phase !== 'question' || !prev.q || prev.q.seq !== st.q.seq || !$('hq')) renderQuestion(false);
-      updAnswered();
-      hostTick();
-      return;
-    }
-    if (ph === 'reveal') { renderQuestion(true); return; }
-    if (ph === 'board') { renderBoard(); return; }
-    if (ph === 'final') { renderFinal(); return; }
+    if (st.phase === 'lobby') { renderLobby(); playBgm('lobby'); }
+    else if (st.phase === 'intro') renderIntro(prev);
+    else if (st.phase === 'question') renderQuestion();
+    else if (st.phase === 'reveal') renderReveal();
+    else if (st.phase === 'board') renderBoard();
+    else if (st.phase === 'final') renderFinal();
   }
-
   function bindHostTop() {
     $('hSound').onclick = function () {
       AU.on = !AU.on;
       this.textContent = AU.on ? '🔊 聲音：開' : '🔇 聲音：關';
-      if (!AU.on) { stopVoice(); playBgm(''); } else { ac(); if (H.st) hostRender(null); }
+      if (!AU.on) { stopVoice(); playBgm(''); }
+      else if (H.st) { ac(); var ph = H.st.phase; playBgm(ph === 'question' ? 'think' : ph === 'final' ? 'final' : (ph === 'reveal' || ph === 'board') ? 'rank' : 'lobby'); }
     };
     $('hFull').onclick = function () {
-      var d = document.documentElement;
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (d.requestFullscreen) d.requestFullscreen();
+      var d = document;
+      if (d.fullscreenElement) { d.exitFullscreen && d.exitFullscreen(); }
+      else { var el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el); }
     };
     $('hEnd').onclick = function () {
-      var b = this;
-      if (!H.st || H.st.phase === 'lobby' || H.st.phase === 'final') return;
-      if (Date.now() - H.endArmT < 4000) { H.endArmT = 0; b.classList.remove('arm'); b.textContent = '🏁 結束'; H.conn.send({ t: 'final' }); return; }
-      H.endArmT = Date.now(); b.classList.add('arm'); b.textContent = '再按一次：直接公布名次';
-      setTimeout(function () { if (Date.now() - H.endArmT >= 3900) { b.classList.remove('arm'); b.textContent = '🏁 結束'; } }, 4000);
+      if (!H.st || H.st.phase === 'final' || H.st.phase === 'lobby') { toast('還沒開始，不用結束'); return; }
+      var now = Date.now();
+      if (now - H.endArmT > 3000) { H.endArmT = now; this.classList.add('arm'); this.textContent = '再按一次：直接看最後名次'; var b = this; setTimeout(function () { b.classList.remove('arm'); b.textContent = '🏁 結束'; }, 3000); return; }
+      H.endArmT = 0; this.classList.remove('arm'); this.textContent = '🏁 結束';
+      H.idx = H.plan.length; saveHost();
+      hsend({ t: 'final' });
     };
-  }
-  // 簡報筆／鍵盤：→、PageDown、空白鍵、Enter＝主要按鈕
-  function hostKey(e) {
-    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) < 0) return;
-    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== 'Enter') return;
-    var b = document.querySelector('[data-primary]');
-    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) < 0) return;
+      var b = document.querySelector('#hMain [data-primary]');
+      if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    });
+    // 瀏覽器要使用者先點一下才能出聲：第一次點畫面就打開聲音，在大廳時順便請來福開場
+    var unlock = function () {
+      if (H.unlocked) return;
+      H.unlocked = true;
+      ac();
+      if (H.st && H.st.phase === 'lobby') { playBgm('lobby'); if (!H.saidOpen) { H.saidOpen = true; say(['open']); } }
+    };
+    document.addEventListener('pointerdown', unlock, true);
+    document.addEventListener('keydown', unlock, true);
   }
 
-  // ---- 大廳
-  function planCount() { return DATA.stages.reduce(function (s, st, i) { return s + (H.sel[i] ? st.rounds.length : 0); }, 0); }
+  // ---------- 大廳
+  function planCount(sel) {
+    var halves = sel.half === 'all' ? DATA.meta.halves.map(function (h) { return h.id; }) : [sel.half];
+    var n = 0;
+    halves.forEach(function (hid) {
+      DATA.meta.rounds.forEach(function (rd) {
+        var pool = DATA.questions.filter(function (q) { return q.half === hid && q.type === rd.type; }).length;
+        n += Math.min(sel.per, pool);
+      });
+    });
+    return n;
+  }
   function renderLobby() {
-    var stages = DATA.stages.map(function (st, i) {
-      return '<label><input type="checkbox" data-si="' + i + '"' + (H.sel[i] ? ' checked' : '') + '>第' + (i + 1) + '關 ' +
-        esc(st.zone.split('・').pop()) + '<span class="n">' + st.rounds.length + ' 題</span></label>';
-    }).join('');
-    var secs = [20, 30, 45].map(function (s) {
-      return '<label><input type="radio" name="secs" value="' + s + '"' + (H.secs === s ? ' checked' : '') + '>' + s + ' 秒</label>';
-    }).join('');
-    var steps = CFG.liffId
-      ? '<li>打開手機<b>相機</b>，對準左邊的 QR code</li><li>跳出 <b>LINE</b> 後打開，還沒加來福的先加好友</li><li>輸入暱稱（社名＋稱呼），按「進場」</li>'
-      : '<li>打開手機<b>相機</b>，對準左邊的 QR code</li><li>點跳出來的網址</li><li>輸入暱稱（社名＋稱呼），按「進場」</li>';
-    hMain('<div class="h-lobby">' +
-      '<div class="h-join"><div class="h-qr" id="hQr">' + qrSvg(joinUrl(H.code)) + '</div>' +
-      '<div class="h-code">房號<b>' + esc(H.code) + '</b></div><ol class="h-steps">' + steps + '</ol></div>' +
-      '<div class="h-side">' +
-      '<div class="h-box"><h3>📚 要考哪幾關</h3><div class="h-stages">' + stages + '</div></div>' +
-      '<div class="h-box"><h3>⏱️ 每題作答秒數</h3><div class="h-secs">' + secs + '</div></div>' +
-      '<div class="h-box h-people"><h3>👥 已進場 <b id="hOnline">' + H.online + '</b> 人</h3><div id="hChips"></div></div>' +
-      '<button class="btn big" id="hStart" data-primary type="button"></button>' +
-      '</div></div>');
-    document.querySelectorAll('.h-stages input').forEach(function (el) {
-      el.onchange = function () { H.sel[+el.getAttribute('data-si')] = el.checked; saveHost(); updStart(); };
-    });
-    document.querySelectorAll('.h-secs input').forEach(function (el) {
-      el.onchange = function () { H.secs = +el.value; saveHost(); };
-    });
+    var half = DATA.meta.halves;
+    var seg = function (id, opts, cur) {
+      return '<span class="seg" id="' + id + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>'; }).join('') + '</span>';
+    };
+    hMain('<div class="lob"><div class="lob-l"><div class="lob-qr" id="hQr">' + qrSvg(joinUrl(H.code)) + '</div>' +
+      '<div class="lob-code">房號<b id="hCode2">' + esc(H.code) + '</b></div></div>' +
+      '<div class="lob-r"><div class="lob-title gold">儲互社研習搶答</div>' +
+      '<div class="lob-sub">📱 手機相機掃左邊的 QR code，在 LINE 打開，輸入暱稱就能進場。<br>四種小遊戲：搶答、排時程順序、找錯、猜數字。</div>' +
+      '<div class="lob-set"><span>場次</span>' + seg('sHalf', [['all', '全場（上＋下半場）'], [half[0].id, half[0].name], [half[1].id, half[1].name]], H.sel.half) +
+      '<span>每輪</span>' + seg('sPer', [[3, '3 題'], [4, '4 題'], [5, '5 題']], H.sel.per) +
+      '<span>作答時間</span>' + seg('sSlow', [[0, '標準'], [1, '寬鬆（每題多 10 秒）']], H.sel.slow ? 1 : 0) +
+      '<span class="lob-info" id="sInfo"></span></div>' +
+      '<div class="chips" id="hChips"></div>' +
+      '<div class="lob-go">' + laifuHtml('') + '<span class="n">👥 <span id="hJoined">0</span> 人已進場</span><span class="sp"></span>' +
+      '<button class="btn big" id="hStart" type="button" data-primary>開始 ▶</button></div></div></div>');
+    var bindSeg = function (id, fn) {
+      var box = $(id);
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+        b.onclick = function () {
+          Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+          fn(b.getAttribute('data-v')); saveHost(); updInfo();
+        };
+      });
+    };
+    bindSeg('sHalf', function (v) { H.sel.half = v; });
+    bindSeg('sPer', function (v) { H.sel.per = +v; });
+    bindSeg('sSlow', function (v) { H.sel.slow = v === '1'; });
     $('hStart').onclick = hostBegin;
     H.chips = {};
     renderChips();
-    updStart();
+    updInfo();
   }
-  function updStart() {
-    var n = planCount(), b = $('hStart');
-    if (!b) return;
-    b.disabled = n === 0;
-    b.textContent = n ? '▶ 開始搶答（共 ' + n + ' 題）' : '請先勾選要考的關卡';
+  function updInfo() {
+    var n = planCount(H.sel), e = $('sInfo');
+    if (e) e.textContent = '這樣設定共 ' + n + ' 題，含講解約 ' + Math.round(n * 1.5) + ' 分鐘。';
   }
   function renderChips() {
     var box = $('hChips');
     if (!box) return;
-    $('hOnline').textContent = H.online;
-    var list = H.players.slice().sort(function (a, b) { return b.joinedAt - a.joinedAt; });
-    var shown = list.slice(0, 80), html = '', fresh = false;
-    shown.forEach(function (p) {
-      var k = p.name + '|' + p.joinedAt, isNew = !H.chips[k];
-      if (isNew && Object.keys(H.chips).length) fresh = true;
-      H.chips[k] = 1;
-      html += '<span class="chip' + (p.on ? '' : ' off') + (isNew ? ' new' : '') + '">' + esc(p.name) + '</span>';
-    });
-    if (list.length > shown.length) html += '<span class="chip">＋' + (list.length - shown.length) + ' 人</span>';
-    box.innerHTML = html || '<span style="color:#94a3b8">還沒有人進場，請大家掃左邊的 QR code。</span>';
-    if (fresh) sfx('join');
+    var list = H.players.slice().sort(function (a, b) { return a.joinedAt - b.joinedAt; });
+    box.innerHTML = list.slice(-80).map(function (p) { return '<span class="chip' + (p.on ? '' : ' off') + '">' + esc(p.name) + '</span>'; }).join('') +
+      (list.length > 80 ? '<span class="chip">…還有 ' + (list.length - 80) + ' 人</span>' : '');
+    if ($('hJoined')) $('hJoined').textContent = H.online;
+    var s = $('hStart');
+    if (s) { s.disabled = H.players.length === 0; s.textContent = H.players.length ? '開始 ▶' : '等人進場…'; }
   }
 
-  // ---- 出題
-  function bagShuffle(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+  // ---------- 出題計畫：每個半場四輪（搶答→排時程→找錯→猜數字），每輪挑幾題
+  function loadUsed() { try { return JSON.parse(lsGet('cuql2_used') || '[]'); } catch (e) { return []; } }
+  function pickN(pool, n, used) {
+    var fresh = shuffle(pool.filter(function (q) { return used.indexOf(q.id) < 0; }));
+    var old = shuffle(pool.filter(function (q) { return used.indexOf(q.id) >= 0; }));
+    return fresh.concat(old).slice(0, n);
+  }
   function buildPlan() {
-    // 正解輪流放在甲乙丙（每 3 題各一次，順序打亂），不會一直出現在同一個位置
-    var plan = [], bag = [];
-    DATA.stages.forEach(function (st, si) {
-      if (!H.sel[si]) return;
-      st.rounds.forEach(function (rd, ri) {
-        if (!bag.length) bag = bagShuffle(3);
-        var pos = bag.pop();
-        var wrong = Math.random() < 0.5 ? [1, 2] : [2, 1];
-        var order = [];
-        for (var k = 0, w = 0; k < 3; k++) order.push(k === pos ? 0 : wrong[w++]);
-        plan.push({ si: si, ri: ri, order: order });
+    var used = loadUsed();
+    var halves = H.sel.half === 'all' ? DATA.meta.halves.map(function (h) { return h.id; }) : [H.sel.half];
+    var steps = [], bag = [];
+    halves.forEach(function (hid, hi) {
+      DATA.meta.rounds.forEach(function (rd, ri) {
+        var pool = DATA.questions.filter(function (q) { return q.half === hid && q.type === rd.type; });
+        var pick = pickN(pool, H.sel.per, used);
+        if (!pick.length) return;
+        steps.push({ k: 'intro', half: hid, type: rd.type, roundNo: ri + 1, rounds: DATA.meta.rounds.length, nq: pick.length, first: ri === 0 });
+        pick.forEach(function (q) {
+          var s = { k: 'q', id: q.id, half: hid, type: q.type };
+          if (q.type === 'choice') {
+            if (!bag.length) bag = shuffle([0, 1, 2]);   // 每 3 題甲乙丙各當一次正解
+            var pos = bag.pop(), wrong = shuffle([1, 2]), order = [];
+            for (var k = 0, w = 0; k < 3; k++) order.push(k === pos ? 0 : wrong[w++]);
+            s.order = order; s.ans = pos;
+          } else if (q.type === 'order') {
+            var n = q.items.length, disp;
+            do { disp = shuffle(range(n)); } while (disp.every(function (v, i) { return v === i; }));
+            s.order = disp;
+            s.ans = range(n).map(function (k) { return disp.indexOf(k); });
+          }
+          steps.push(s);
+        });
       });
+      if (hi < halves.length - 1) steps.push({ k: 'half', half: hid, title: halfOf(hid).name.split('：')[0] + '結束' });
     });
-    return plan;
+    steps.push({ k: 'final' });
+    var qs = steps.filter(function (s) { return s.k === 'q'; });
+    qs.forEach(function (s, i) { s.num = i + 1; s.total = qs.length; });
+    used = used.concat(qs.map(function (s) { return s.id; })).slice(-200);
+    lsSet('cuql2_used', JSON.stringify(used));
+    return steps;
   }
   function hostBegin() {
+    if (!H.players.length) return;
     ac();
-    if (!planCount()) return;
-    H.plan = buildPlan();
-    H.idx = 0;
-    saveHost();
-    askCurrent();
+    H.plan = buildPlan(); H.idx = -1; H.prevTop = '';
+    nextStep();
   }
-  function askCurrent() {
-    var it = H.plan[H.idx];
-    if (!it) return;
-    var st = DATA.stages[it.si], rd = st.rounds[it.ri];
-    var cards = it.order.map(function (k) { return rd.cards[k]; });
-    var same = H.plan.filter(function (x) { return x.si === it.si; });
-    var pos = same.indexOf(it);
-    H.conn.send({
-      t: 'ask', secs: H.secs, correct: it.order.indexOf(0),
-      q: { num: H.idx + 1, total: H.plan.length, stage: '第' + (it.si + 1) + '關・' + st.zone, boss: st.boss, img: st.img, short: rd.short,
-        cards: cards.map(function (c) { return { name: c.name, desc: c.desc }; }),
-        lastOfStage: pos === same.length - 1, stageLeft: same.length - pos },
-      after: { laws: cards.map(function (c) { return c.law; }), whys: cards.map(function (c) { return c.why; }), keys: rd.keyLines, bigLine: rd.bigLine }
+  function nextStep() {
+    var s = H.plan[H.idx + 1];
+    if (!s) { H.idx = H.plan.length; saveHost(); hsend({ t: 'final' }); return; }
+    if (runStep(s)) { H.idx++; saveHost(); }
+  }
+  function runStep(s) {
+    if (s.k === 'intro') {
+      var rd = roundOf(s.type), hf = halfOf(s.half);
+      var ok = hsend({ t: 'intro', title: rd.name, rule: rd.rule, halfName: hf.name, roundNo: s.roundNo, rounds: s.rounds, nq: s.nq, kind: s.type });
+      if (ok) { var keys = s.first ? [s.half, 'r_' + s.type] : ['r_' + s.type]; if (H.idx < 0) keys.unshift('start'); say(keys); }
+      return ok;
+    }
+    if (s.k === 'q') return askStep(s);
+    if (s.k === 'half') return hsend({ t: 'board', title: s.title });
+    if (s.k === 'final') return hsend({ t: 'final' });
+    return false;
+  }
+  function askStep(s) {
+    var q = qById(s.id);
+    if (!q) { toast('找不到題目 ' + s.id); return false; }
+    if (!H.conn || !H.conn.isOpen()) { toast('連線中斷，正在重連…請再按一次'); return false; }
+    var rd = roundOf(q.type), hf = halfOf(q.half);
+    var payload = { type: q.type, num: s.num, total: s.total, roundName: rd.name, halfName: hf.name, topicName: DATA.meta.topics[q.topic], text: q.q };
+    var secret;
+    if (q.type === 'choice') { payload.choices = s.order.map(function (k) { return q.choices[k]; }); secret = { answer: s.ans }; }
+    else if (q.type === 'order') { payload.items = s.order.map(function (k) { return q.items[k]; }); secret = { answer: s.ans }; }
+    else if (q.type === 'spot') { payload.doc = q.doc; secret = { answer: q.answer }; }
+    else { payload.range = { min: q.min, max: q.max, step: q.step, unit: q.unit }; secret = { answer: q.answer, tol: q.tol }; }
+    var secs = SECS[q.type] + (H.sel.slow ? 10 : 0);
+    var b = document.querySelector('#hMain [data-primary]'); if (b) b.disabled = true;
+    voiceDur(q.vq).then(function (dur) {
+      var readyMs = dur ? Math.min(12000, Math.max(3000, dur * 1000 + 600)) : Math.min(8000, Math.max(3000, q.q.length * 110 + 1500));
+      if (window.__QL_FAST) readyMs = 1500;   // 測試工具用：預備時間縮到最短
+      if (!hsend({ t: 'ask', secs: secs, readyMs: Math.round(readyMs), q: payload, secret: secret, after: { key: q.key, law: q.law } })) {
+        H.idx--; saveHost(); if (b) b.disabled = false; return;
+      }
+      H.answered = 0;
+      if (dur) playVoices([q.vq]);
     });
-    saveHost();
-    H.voicedSeq = -1;
-    playBgm(st.id === 'n_vault' ? 'bgm_boss' : 'bgm_battle');
-    playVoices([rd.voice.attack]);
-    sfx('go');
+    return true;
+  }
+  function primaryLabel() {
     var nx = H.plan[H.idx + 1];
-    if (nx) { var r2 = DATA.stages[nx.si].rounds[nx.ri]; prefetch([r2.voice.attack]); }
-    prefetch([rd.voice.hero, rd.voice.defeat]);
-  }
-  function curRound() {
-    var it = H.plan[H.idx];
-    return it ? DATA.stages[it.si].rounds[it.ri] : null;
-  }
-  function hostNext() {
-    if (H.idx + 1 >= H.plan.length) { H.conn.send({ t: 'final' }); return; }
-    H.idx++;
-    saveHost();
-    askCurrent();
+    if (!nx || nx.k === 'final') return '看最後名次 ▶';
+    if (nx.k === 'q') return '下一題 ▶';
+    if (nx.k === 'intro') return nx.first ? '進入' + halfOf(nx.half).name.split('：')[0] + ' ▶' : '下一輪：' + roundOf(nx.type).name + ' ▶';
+    if (nx.k === 'half') return '看' + nx.title.replace('結束', '') + '排名 ▶';
+    return '下一步 ▶';
   }
 
-  function renderQuestion(reveal) {
-    var st = H.st, q = st.q;
-    if (!q) return;
-    var rev = reveal ? st.rev : null;
-    var after = rev && rev.after ? rev.after : { laws: [], whys: [], keys: [] };
-    var total = rev ? Math.max(1, rev.answered) : 1;
-    var cards = q.cards.map(function (c, k) {
-      var cls = rev ? (k === rev.correct ? ' ok' : ' ng') : '';
-      var n = rev ? rev.dist[k] : 0;
-      return '<div class="h-card' + cls + '" id="hc' + k + '"><div class="hd">' + labHtml(k) + '<div class="nm">' + esc(c.name) + '</div></div>' +
-        '<div class="ds">' + esc(c.desc) + '</div>' +
-        '<div class="rv">' + (rev ? (k === rev.correct ? '✅ ' : '❌ ') + esc(after.laws[k] || '') : '') + '</div>' +
-        '<div class="cnt"><div class="bar"><i id="hb' + k + '"></i></div><span>' + n + ' 人</span></div></div>';
-    }).join('');
-    var head = '<div class="h-qhead"><span>' + esc(q.stage) + '</span><span class="sp"></span><span class="num">第 ' + q.num + ' / ' + q.total + ' 題</span>' +
-      '<span class="left">魔王剩 ' + q.stageLeft + ' 題</span></div>';
-    var main = '<div class="h-qmain">' + (q.img ? '<img class="h-boss" src="' + esc(q.img) + '" alt="">' : '') + '<div class="h-qtext">' + esc(q.short) + '</div></div>';
-    var foot;
-    if (!rev) {
-      foot = '<div class="h-qfoot"><div class="h-timer"><i id="hBar"></i><span id="hSecs"></span></div>' +
-        '<div class="h-ans">已作答 <b id="hAns">0</b> / <b id="hOn">0</b></div>' +
-        '<button class="btn ghost" id="hForce" type="button">⏩ 提前公布</button></div>' +
-        '<div class="h-ready" id="hReady"><div>預備</div><b id="hReadyN">3</b></div>';
-    } else {
-      var keys = (after.keys || []).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('');
-      var fast = (rev.fastest || []).map(function (f) { return '<li>' + esc(f.name) + '<span>' + sec1(f.ms) + ' 秒</span></li>'; }).join('');
-      foot = '<div class="h-rvrow"><div class="h-keys"><h4>🔑 重點</h4><ul>' + keys + '</ul></div>' +
-        '<div class="h-fast"><h4>⚡ 這題最快答對</h4>' + (fast ? '<ol>' + fast + '</ol>' : '<div class="none">這題沒有人答對，再加油！</div>') + '</div></div>' +
-        '<div class="h-actions"><span style="margin-right:auto;align-self:center;color:#cbd5e1;font-weight:800;">作答 ' + rev.answered + ' 人・答對 ' +
-        rev.dist[rev.correct] + ' 人</span><button class="btn big" id="hToBoard" data-primary type="button">📊 看排名 ▶</button></div>';
-    }
-    hMain('<div class="h-q' + (rev ? ' reveal' : '') + '" id="hq">' + head + main + '<div class="h-cards">' + cards + '</div>' + foot + '</div>');
-    if (!rev) {
-      $('hForce').onclick = function () { H.conn.send({ t: 'reveal' }); };
-      H.lastTick = -1;
-    } else {
-      $('hToBoard').onclick = function () { H.conn.send({ t: 'board' }); };
-      fitReveal();
-      setTimeout(function () { for (var k = 0; k < 3; k++) { var b = $('hb' + k); if (b) b.style.width = Math.round(rev.dist[k] * 100 / total) + '%'; } }, 60);
-      if (H.revealedSeq !== rev.seq) {
-        H.revealedSeq = rev.seq;
-        sfx('reveal');
-        var rd = curRound();
-        if (rd) playVoices([rd.voice.hero, rd.voice.defeat]);
-        if (q.lastOfStage) setTimeout(function () { showStageClear(q, after); }, 1400);
-      }
-    }
+  // ---------- 每一輪開場
+  function renderIntro() {
+    var it = H.st.intro || {};
+    hMain('<div class="intro"><div class="no">' + esc(it.halfName) + '・第 ' + it.roundNo + ' 輪／共 ' + it.rounds + ' 輪</div>' +
+      '<h1 class="gold">' + esc(it.title) + '</h1><div class="rule">' + esc(it.rule) + '</div><div class="nq">這一輪 ' + it.nq + ' 題</div></div>' +
+      '<div class="foot">' + laifuHtml(sayText('r_' + it.kind), AU.talking) + '<span class="sp"></span><button class="btn big" type="button" data-primary id="hGo">開始 ▶</button></div>');
+    $('hGo').onclick = function () { this.disabled = true; nextStep(); };
+    playBgm('lobby');
   }
-  function fitReveal() {
-    fitBox(document.querySelector('.h-keys'), 0.55);
-    fitBox(document.querySelector('.h-fast'), 0.6);
+
+  // ---------- 出題
+  function ringHtml() {
+    return '<div class="ring" id="hRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg rd" id="hRingFg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg><b id="hT"></b></div>';
   }
-  window.addEventListener('resize', function () { if (MODE === 'host' && document.querySelector('.h-q.reveal')) fitReveal(); });
-  function updAnswered() {
-    var a = $('hAns'), o = $('hOn');
-    if (!a || !H.st || !H.st.q) return;
-    a.textContent = H.st.q.answered || 0;
-    o.textContent = H.online;
+  function headHtml(q, extra) {
+    return '<div class="qhd"><span class="tag">' + esc(q.roundName) + '</span><span class="tag t2">' + esc(q.topicName) + '</span>' +
+      '<span class="tag t2">第 ' + q.num + '／' + q.total + ' 題</span><span class="sp"></span>' + (extra || '') + '</div>';
+  }
+  function bodyHtml(q, rev) {
+    if (q.type === 'choice') {
+      var total = rev ? Math.max(1, rev.answered) : 1;
+      return '<div class="cards">' + q.choices.map(function (c, k) {
+        var cls = 'card c' + k + (rev ? (k === rev.answer ? ' win' : ' dim') : '');
+        var n = rev ? '<span class="n">' + rev.dist[k] + ' 人</span><span class="bar" style="width:' + (rev.dist[k] * 100 / total).toFixed(1) + '%"></span>' : '';
+        return '<div class="' + cls + '">' + labHtml(k) + '<span>' + esc(c) + '</span>' + n + '</div>';
+      }).join('') + '</div>';
+    }
+    if (q.type === 'order') {
+      if (!rev) return '<div class="items">' + q.items.map(function (c, k) { return '<div class="item">' + labHtml(k) + '<span>' + esc(c) + '</span></div>'; }).join('') + '</div>';
+      return '<div class="items">' + rev.answer.map(function (di, k) {
+        return '<div class="item"><span class="stp">' + (k + 1) + '</span><span>' + esc(q.items[di]) + '</span><span class="was">手機上是' + labHtml(di) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    if (q.type === 'spot') return '<div class="docwrap" id="hDoc">' + docHtml(q.doc, rev ? { reveal: rev.answer, counts: rev.dist } : {}) + '</div>';
+    var r = q.range, u = esc(r.unit);
+    var flag = '', bins = '', big = '';
+    if (rev) {
+      var at = (rev.answer - r.min) * 100 / (r.max - r.min);
+      var fl = Math.max(7, Math.min(93, at));   // 標籤不要超出畫面，下面那條線才是準確位置
+      flag = '<div class="rflag" style="left:' + fl.toFixed(1) + '%">正解 ' + fmtNum(rev.answer) + ' ' + u + '</div><div class="rline" style="left:' + at.toFixed(1) + '%"></div>';
+      var mx = Math.max.apply(null, rev.bins.concat([1]));
+      var hitBin = Math.min(rev.bins.length - 1, Math.floor((rev.answer - r.min) / (r.max - r.min) * rev.bins.length));
+      bins = '<div class="bins">' + rev.bins.map(function (n, k) { return '<i' + (k === hitBin ? ' class="hit"' : '') + ' style="height:' + (n * 100 / mx).toFixed(1) + '%"></i>'; }).join('') + '</div>';
+    } else big = '<div class="rbig">？ <small>' + u + '</small></div>';
+    return '<div class="ruler">' + big + '<div class="rtrack' + (rev ? ' rv2' : '') + '">' + flag + bins + '<div class="rbar"></div></div><div class="rends"><span>' + fmtNum(r.min) + ' ' + u + '</span><span>' + fmtNum(r.max) + ' ' + u + '</span></div></div>';
+  }
+  function renderQuestion() {
+    var q = H.st.q;
+    hMain(headHtml(q, '<span class="ans-cnt" id="hAns">📨 ' + (q.answered || 0) + '／' + H.st.online + ' 人</span>') +
+      '<div class="qrow">' + ringHtml() + '<div class="qtext" id="hQt">' + esc(q.text) + '</div></div>' +
+      '<div class="qbody" id="hBody">' + bodyHtml(q, null) + '</div>' +
+      '<div class="qfoot"><img src="assets_art/laifu_dog.webp" alt=""><span class="hint" id="hHint">' + HINT[q.type] + '</span><span class="sp"></span>' +
+      '<button class="btn ghost" type="button" id="hRev" data-primary>提前公布</button></div>');
+    $('hRev').onclick = function () { this.disabled = true; hsend({ t: 'reveal' }); };
+    fitAll();
+    playBgm('think');
+    H.lastTick = -1;
+    hostTick();
+  }
+  function fitAll() {
+    fitBox($('hQt'), 0.6);
+    var d = $('hDoc'); if (d) fitBox(d, 0.45);
+    var b = $('hBody'); if (b && !d) fitBox(b, 0.55);
   }
   function hostTick() {
     var st = H.st;
-    if (!st || st.phase !== 'question' || !$('hBar')) return;
-    var q = st.q, now = snow();
-    var ready = $('hReady');
+    if (!st || st.phase !== 'question' || !$('hT')) return;
+    var q = st.q, now = snow(), fg = $('hRingFg'), C = 263.9;
     if (now < q.openAt) {
-      ready.classList.remove('hide');
-      $('hReadyN').textContent = Math.ceil((q.openAt - now) / 1000);
-      $('hBar').style.width = '100%';
-      $('hSecs').textContent = q.secs + ' 秒';
+      $('hT').innerHTML = '<span><small>預備</small>' + Math.ceil((q.openAt - now) / 1000) + '</span>';
+      fg.setAttribute('class', 'fg rd'); fg.setAttribute('stroke-dashoffset', '0');
     } else {
-      ready.classList.add('hide');
-      var left = Math.max(0, q.endsAt - now), secs = Math.ceil(left / 1000);
-      var bar = $('hBar');
-      bar.style.width = (left * 100 / (q.secs * 1000)).toFixed(2) + '%';
-      bar.className = secs <= 5 ? 'low' : '';
-      $('hSecs').textContent = left > 0 ? secs + ' 秒' : '時間到！';
-      if (secs !== H.lastTick && secs <= 5 && secs > 0) sfx('tick');
-      H.lastTick = secs;
+      var left = Math.max(0, q.endsAt - now), s = Math.ceil(left / 1000);
+      if (H.lastTick < 0) { H.lastTick = s + 1; sfx('go'); }
+      $('hT').textContent = left > 0 ? s : '⌛';
+      fg.setAttribute('class', 'fg' + (s <= 5 ? ' low' : ''));
+      fg.setAttribute('stroke-dashoffset', (C * (1 - left / (q.secs * 1000))).toFixed(1));
+      if (s !== H.lastTick && s <= 5 && s > 0) sfx('tick');
+      H.lastTick = s;
+      if (left <= 0) $('hHint').textContent = '⌛ 時間到，公布中…';
     }
     H.raf = requestAnimationFrame(hostTick);
   }
-  function showStageClear(q, after) {
-    if (!H.st || H.st.phase !== 'reveal' || !$('hq')) return;
-    var d = document.createElement('div');
-    d.className = 'h-clear';
-    d.innerHTML = (q.img ? '<img src="' + esc(q.img) + '" alt="">' : '') + '<div class="t1">👑 擊敗魔王！</div><div class="t2">' + esc(q.boss) + '</div>' +
-      (after.bigLine ? '<div class="t3">🔑 本關重點：' + esc(after.bigLine) + '</div>' : '');
-    d.onclick = function () { d.remove(); };
-    $('hMain').appendChild(d);
-    setTimeout(function () { if (d.parentNode) d.remove(); }, 4200);
+
+  // ---------- 公布答案
+  function renderReveal() {
+    var st = H.st, q = st.q, rev = st.rev;
+    if (!q || !rev) return;
+    var title = q.type === 'number' ? '🎯 最接近' : '⚡ 最快答對';
+    var rows = (rev.top || []).map(function (t, i) {
+      var v = q.type === 'number' ? fmtNum(t.v) + ' ' + esc(q.range.unit) : sec1(t.ms) + ' 秒';
+      return '<div class="r"><b>' + (i + 1) + '. ' + esc(t.name) + '</b><span>' + v + '</span></div>';
+    }).join('') || '<div class="r">這題沒有人' + (q.type === 'number' ? '作答' : '答對') + '</div>';
+    var stat = q.type === 'order' ? '全對 ' + rev.right + '／' + rev.answered + ' 人' : q.type === 'number' ? '猜中 ' + rev.right + '／' + rev.answered + ' 人' + (rev.avg != null ? '<br>大家平均 ' + fmtNum(rev.avg) + ' ' + esc(q.range.unit) : '') : '答對 ' + rev.right + '／' + rev.answered + ' 人';
+    var after = rev.after || {};
+    hMain(headHtml(q, '') +
+      '<div class="qrow"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/></svg><b>✓</b></div><div class="qtext" id="hQt">' + esc(q.text) + '</div></div>' +
+      '<div class="rv"><div class="rv-main"><div class="qbody" id="hBody">' + bodyHtml(q, rev) + '</div>' +
+      '<div class="keybox">🔑 ' + esc(after.key) + '<div class="law">📜 ' + esc(after.law) + '</div></div></div>' +
+      '<div class="fast"><h3>' + title + '</h3>' + rows + '<div class="st">' + stat + '</div></div></div>' +
+      '<div class="qfoot">' + laifuHtml('', AU.talking) + '<span class="sp"></span><button class="btn big" type="button" id="hNext" data-primary>' +
+      (H.plan[H.idx + 1] && H.plan[H.idx + 1].k === 'half' ? primaryLabel() : (!H.plan[H.idx + 1] || H.plan[H.idx + 1].k === 'final') ? '看最後名次 ▶' : '看排名 ▶') + '</button></div>');
+    $('hNext').onclick = function () {
+      this.disabled = true;
+      var nx = H.plan[H.idx + 1];
+      if (nx && (nx.k === 'half' || nx.k === 'final')) nextStep();
+      else if (!nx) { H.idx = H.plan.length; saveHost(); hsend({ t: 'final' }); }
+      else hsend({ t: 'board', title: '' });
+    };
+    fitAll();
+    var kb = document.querySelector('#hMain .keybox'); if (kb) fitBox(kb, 0.7);
+    playBgm('rank');
+    sfx('reveal');
+    var qd = qById(H.plan[H.idx] && H.plan[H.idx].id);
+    // 來福：「答案揭曉！」接著念這題的重點
+    if (qd && qd.va) setTimeout(function () { if (H.st && H.st.phase === 'reveal' && H.st.q.seq === q.seq) playVoices([DATA.say.reveal && DATA.say.reveal.v, qd.va]); }, 600);
   }
 
-  // ---- 排名
-  function rowsHtml(list) {
-    return list.map(function (r) {
-      var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank;
-      return '<div class="row' + (r.rank <= 3 ? ' top' + r.rank : '') + '"><span class="rk">' + medal + '</span><span class="nm">' + esc(r.name) +
-        '</span><span class="ok">答對 ' + r.ok + ' 題</span><span class="ms">' + sec1(r.ms) + ' 秒</span></div>';
-    }).join('');
-  }
+  // ---------- 排行榜
   function renderBoard() {
-    var st = H.st, q = st.q || {};
-    var last = H.idx + 1 >= H.plan.length;
-    var list = st.board || [];
-    hMain('<div class="h-board"><h2>🏆 目前排名</h2><div class="sub">第 ' + (q.num || 0) + ' / ' + (q.total || 0) + ' 題之後・答對題數多的在前，一樣多比總秒數</div>' +
-      '<div class="rows">' + (list.length ? rowsHtml(list) : '<div class="h-msg">還沒有人進場</div>') + '</div>' +
-      '<div class="h-actions"><button class="btn big" id="hNext" data-primary type="button">' + (last ? '🎉 公布最後名次' : '▶ 下一題') + '</button></div></div>');
-    $('hNext').onclick = hostNext;
-    var nx = H.plan[H.idx + 1];
-    if (nx) prefetch([DATA.stages[nx.si].rounds[nx.ri].voice.attack]);
+    var st = H.st, b = st.board || [], title = st.boardTitle;
+    var rows = b.map(function (r) {
+      var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank;
+      return '<div class="brow" style="animation-delay:' + (0.05 * r.rank).toFixed(2) + 's"><span class="rk">' + medal + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + ' 分</span><span class="dl">' + delta(r.d) + '</span></div>';
+    }).join('') || '<div class="h-msg">還沒有人得分</div>';
+    var q = st.q;
+    var sub = title ? title : (q ? '第 ' + q.num + '／' + q.total + ' 題後' : '目前排名');
+    hMain('<div class="bd-title gold">🏆 ' + esc(sub) + '</div><div class="board">' + rows + '</div>' +
+      '<div class="qfoot">' + laifuHtml('', AU.talking) + '<span class="hint">共 ' + st.players + ' 人參加</span><span class="sp"></span>' +
+      '<button class="btn big" type="button" id="hNext" data-primary>' + primaryLabel() + '</button></div>');
+    $('hNext').onclick = function () { this.disabled = true; nextStep(); };
+    fitBox(document.querySelector('#hMain .board'), 0.6);
+    playBgm('rank');
+    var top = b[0] ? b[0].name : '';
+    if (title) say(['half1']);
+    else if (!H.prevTop) say(['board']);
+    else if (top && top !== H.prevTop) say(['lead']);
+    H.prevTop = top; saveHost();
   }
+
+  // ---------- 頒獎
   function renderFinal() {
-    var all = H.players.length ? H.players : (H.st.board || []);
-    var top = all.slice(0, 3);
+    var st = H.st, b = st.board || [];
     var pod = function (r, cls) {
       if (!r) return '<div class="pod ' + cls + '"></div>';
-      return '<div class="pod ' + cls + '"><div class="who">' + esc(r.name) + '</div><div class="st">答對 ' + r.ok + ' 題・' + sec1(r.ms) + ' 秒</div>' +
-        '<div class="blk">' + (cls === 'p1' ? '🥇' : cls === 'p2' ? '🥈' : '🥉') + '</div></div>';
+      return '<div class="pod ' + cls + '"><div class="nm">' + esc(r.name) + '</div><div class="pt">' + pts(r.pts) + ' 分</div><div class="blk">' + r.rank + '</div></div>';
     };
-    var rest = all.slice(3);
-    hMain('<div class="h-final"><h2>🎉 最後名次</h2><div class="podium">' + pod(top[1], 'p2') + pod(top[0], 'p1') + pod(top[2], 'p3') + '</div>' +
-      (rest.length ? '<div class="more"><div class="rows">' + rowsHtml(rest) + '</div></div>' : '') +
-      '<div class="h-actions" style="width:100%;justify-content:center;"><button class="btn ghost" id="hAgain" type="button">🔁 同一批人再玩一次</button>' +
-      '<button class="btn ghost" id="hClose" type="button">🧹 結束並清除名單</button></div></div>');
-    playBgm('bgm_victory', false);
-    stopVoice();
-    $('hAgain').onclick = function () { H.plan = []; H.idx = -1; saveHost(); H.conn.send({ t: 'lobby' }); };
+    var rest = b.slice(3, 10).map(function (r) { return '<div><span>' + r.rank + '.</span><span>' + esc(r.name) + '</span><b>' + pts(r.pts) + '</b></div>'; }).join('');
+    hMain('<div class="bd-title gold">🎉 最後名次</div><div class="podium">' + pod(b[1], 'p2') + pod(b[0], 'p1') + pod(b[2], 'p3') + '</div>' +
+      (rest ? '<div class="rest">' + rest + '</div>' : '') +
+      '<div class="qfoot" style="margin-top:auto">' + laifuHtml(sayText('final'), AU.talking) + '<span class="sp"></span>' +
+      '<button class="btn ghost" type="button" id="hAgain">同一批人再玩一次</button><button class="btn" type="button" id="hClose">結束並清除名單</button></div>');
+    $('hAgain').onclick = function () { H.plan = []; H.idx = -1; H.prevTop = ''; saveHost(); hsend({ t: 'lobby' }); };
     var arm = 0;
     $('hClose').onclick = function () {
-      if (Date.now() - arm < 4000) { H.conn.send({ t: 'close' }); return; }
-      arm = Date.now(); this.textContent = '再按一次：清除名單並結束';
+      if (Date.now() - arm > 3000) { arm = Date.now(); this.textContent = '再按一次：清除名單、結束這一場'; return; }
+      say(['bye']); hsend({ t: 'close' });
     };
+    playBgm('final');
+    sfx('fanfare');
+    say(['final']);
+    confetti();
+  }
+  function confetti() {
+    var box = document.createElement('div'); box.className = 'confetti';
+    var colors = ['#ffd166', '#e8505b', '#2f80ed', '#22a868', '#ffffff', '#e8962b'];
+    for (var i = 0; i < 90; i++) {
+      var c = document.createElement('i');
+      c.style.left = (Math.random() * 100).toFixed(1) + '%';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2.5 + Math.random() * 2.5).toFixed(2) + 's';
+      c.style.animationDelay = (Math.random() * 1.5).toFixed(2) + 's';
+      box.appendChild(c);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 7000);
   }
   function hostClosed() {
     if (H.conn) H.conn.close();
     lsSet(HKEY, '');
     playBgm('');
-    hMain('<div class="h-msg">這一場已結束，名單已清除。<br><br><button class="btn big" id="hReopen" type="button">開新房間</button></div>');
-    $('hReopen').onclick = function () { location.href = location.pathname + '?host'; };
+    hMain('<div class="h-msg">這一場已經結束，名單已清除。<br><br><button class="btn big" type="button" id="hNew">開新的一場 ▶</button></div>');
+    $('hNew').onclick = function () { location.href = location.pathname + '?host&new'; };
   }
 
   // =====================================================================
-  //  手機（專職）
+  //  手機（學員）
   // =====================================================================
-  var P = { code: ROOM, pid: '', name: '', conn: null, st: null, you: null, ans: {}, online: 0, raf: 0, fails: 0, wake: null, lastPhaseKey: '' };
+  var P = { code: ROOM, pid: '', name: '', conn: null, st: null, you: null, ans: {}, ord: {}, numv: {}, online: 0, raf: 0, fails: 0, key: '' };
   function pMain(html) { $('pMain').innerHTML = html; }
   function pMsg(text, err) { pMain('<div class="p-center"><div class="p-msg' + (err ? ' err' : '') + '">' + text + '</div></div>'); }
   function applyFont() {
     var lg = lsGet('cuql_font') === 'lg';
-    document.documentElement.className = 'player-root' + (lg ? ' fs-lg' : '');
+    document.documentElement.className = lg ? 'fs-lg' : '';
     $('pFont').textContent = lg ? '字 小' : '字 大';
   }
-
   function playerStart() {
     document.body.className = 'player';
     $('player').classList.remove('hide');
@@ -899,7 +1050,7 @@
     if (!/^[A-Za-z0-9]{12,40}$/.test(P.pid)) { P.pid = randId(20); lsSet('cuql_pid', P.pid); }
     P.name = lsGet('cuql_name') || '';
     applyFont();
-    $('pFont').onclick = function () { lsSet('cuql_font', lsGet('cuql_font') === 'lg' ? '' : 'lg'); applyFont(); };
+    $('pFont').onclick = function () { lsSet('cuql_font', lsGet('cuql_font') === 'lg' ? '' : 'lg'); applyFont(); renderPlayer(); };
     $('pCodeTop').textContent = P.code || '----';
     $('pMe').textContent = P.name;
     if (P.code.length !== 4) { P.code = ''; renderEnterCode(''); return; }
@@ -975,15 +1126,15 @@
     if (m.t === 'state') {
       noteTime(m.now);
       P.st = m; P.online = m.online;
-      renderPlayer();
+      renderPlayer(true);
     } else if (m.t === 'you') {
       P.you = m;
-      if (m.joined && m.last) P.ans[m.last.seq] = { c: m.last.c, ms: m.last.ms, ok: true };
-      renderPlayer();
+      if (m.joined && m.last) P.ans[m.last.seq] = { v: m.last.v, ms: m.last.ms, ok: true };
+      renderPlayer(true);
     } else if (m.t === 'ack') {
-      if (m.ok) P.ans[m.seq] = { c: m.c, ms: m.ms, ok: true };
-      else if (m.why === 'early') { delete P.ans[m.seq]; renderPlayer(); return; } // 手機時鐘快了一點：讓他再按一次
-      else if (P.ans[m.seq] && !P.ans[m.seq].ok) P.ans[m.seq] = { c: P.ans[m.seq].c, late: true };
+      if (m.ok) P.ans[m.seq] = { v: m.v, ms: m.ms, ok: true };
+      else if (m.why === 'early' || m.why === 'bad') { delete P.ans[m.seq]; P.key = ''; renderPlayer(); return; } // 手機時鐘快了一點：讓他再按一次
+      else if (P.ans[m.seq] && !P.ans[m.seq].ok) P.ans[m.seq].late = true;
       renderPlayer(true);
     } else if (m.t === 'count') {
       P.online = m.online;
@@ -1000,87 +1151,174 @@
     var st = P.st;
     if (!st || st.phase !== 'question' || !st.q) return;
     var a = P.ans[st.q.seq];
-    if (a && !a.ok && !a.late) P.conn.send({ t: 'answer', seq: st.q.seq, c: a.c });
+    if (a && !a.ok && !a.late) P.conn.send({ t: 'answer', seq: st.q.seq, v: a.v });
+  }
+  function sendAnswer(v) {
+    var q = P.st.q;
+    P.ans[q.seq] = { v: v, ok: false };
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+    P.conn.send({ t: 'answer', seq: q.seq, v: v });
+    paintLocked();
+    playerTick();
   }
 
   function renderPlayer(soft) {
     var st = P.st;
     cancelAnimationFrame(P.raf);
     if (!st || !P.you || !P.you.joined) return;
-    var ph = st.phase;
+    var ph = st.phase, key;
     if (ph === 'lobby') {
+      key = 'lobby';
+      if (soft && P.key === key && $('pCnt')) { $('pCnt').textContent = P.online; return; }
+      P.key = key;
       pMain('<div class="p-center p-wait"><div class="ok">✅</div><div>已進場</div><div class="nm">' + esc(P.you.name) + '</div>' +
-        '<div class="p-msg">等講師開始…<br>請看大螢幕</div><div class="cnt">👥 目前 <b id="pCnt">' + P.online + '</b> 人</div></div>');
+        '<div class="p-msg">等主持人開始…<br>請看大螢幕</div><div class="cnt">👥 目前 <b id="pCnt">' + P.online + '</b> 人</div></div>');
+      return;
+    }
+    if (ph === 'intro') {
+      key = 'intro:' + (st.intro && st.intro.title);
+      if (soft && P.key === key) return;
+      P.key = key;
+      var it = st.intro || {};
+      pMain('<div class="p-center p-intro"><div class="no">' + esc(it.halfName) + '・第 ' + it.roundNo + ' 輪／共 ' + it.rounds + ' 輪</div>' +
+        '<h2>' + esc(it.title) + '</h2><div class="p-msg">' + esc(it.rule) + '</div><div class="p-msg">這一輪 ' + it.nq + ' 題，看大螢幕準備開始</div></div>');
       return;
     }
     if (ph === 'question') {
-      var key = 'q' + st.q.seq;
-      if (!soft || P.lastPhaseKey !== key || !$('pq')) renderPQuestion();
-      P.lastPhaseKey = key;
+      key = 'q:' + st.q.seq;
+      if (!soft || P.key !== key || !$('pq')) renderPQuestion();
+      P.key = key;
+      paintLocked();
       playerTick();
       return;
     }
-    if (ph === 'reveal' || ph === 'board') { P.lastPhaseKey = 'r'; renderPReveal(); return; }
-    if (ph === 'final') { P.lastPhaseKey = 'f'; renderPFinal(); return; }
+    if (ph === 'reveal' || ph === 'board') {
+      // 「自己這題的結果」也要算進去：答錯的人分數和名次都沒變，但結果是公布後才送到的
+      key = 'r:' + (st.rev && st.rev.seq) + ':' + ph + ':' + (P.you.rank || '') + ':' + (P.you.pts || 0) + ':' + JSON.stringify(P.you.last || null);
+      if (soft && P.key === key) return;
+      P.key = key; renderPReveal(); return;
+    }
+    if (ph === 'final') {
+      key = 'f:' + (P.you.rank || '') + ':' + (P.you.pts || 0);
+      if (soft && P.key === key) return;
+      P.key = key; renderPFinal(); return;
+    }
   }
   function renderPQuestion() {
-    var q = P.st.q;
-    var cards = q.cards.map(function (c, k) {
-      return '<button class="p-card" id="pc' + k + '" type="button" data-k="' + k + '"><span class="hd">' + labHtml(k) +
-        '<span class="nm">' + esc(c.name) + '</span></span><span class="ds">' + esc(c.desc) + '</span></button>';
-    }).join('');
-    pMain('<div class="p-q" id="pq"><div class="p-qhead"><span>第 ' + q.num + ' / ' + q.total + ' 題</span><span class="sp"></span><span class="t" id="pT"></span></div>' +
-      '<div class="p-qtext">' + esc(q.short) + '</div><div class="p-cards" id="pCards">' + cards + '</div>' +
-      '<div class="p-bar"><i id="pBar"></i></div><div class="p-status" id="pStatus"></div>' +
-      '<div class="p-ready" id="pReady"><div>看大螢幕・預備</div><b id="pReadyN">3</b></div></div>');
-    for (var k = 0; k < 3; k++) $('pc' + k).onclick = onPick;
-    paintPicked();
-  }
-  function onPick(e) {
-    var st = P.st;
-    if (!st || st.phase !== 'question') return;
-    var q = st.q, now = snow();
-    if (now < q.openAt - 150 || P.ans[q.seq]) return;
-    var k = +this.getAttribute('data-k');
-    P.ans[q.seq] = { c: k, ok: false };
-    try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
-    paintPicked();
-    P.conn.send({ t: 'answer', seq: q.seq, c: k });
-  }
-  function paintPicked() {
-    var q = P.st.q, a = P.ans[q.seq], box = $('pCards');
-    if (!box) return;
-    if (a) {
-      box.classList.add('locked');
-      for (var k = 0; k < 3; k++) { var b = $('pc' + k); b.classList.toggle('picked', k === a.c); b.disabled = true; }
+    var q = P.st.q, body = '';
+    if (q.type === 'choice') {
+      body = '<div class="p-ch" id="pBox">' + q.choices.map(function (c, k) {
+        return '<button class="p-btn c' + k + '" type="button" data-k="' + k + '">' + labHtml(k) + '<span>' + esc(c) + '</span></button>';
+      }).join('') + '</div>';
+    } else if (q.type === 'spot') {
+      body = '<div class="p-doc tapz" id="pDoc">' + docHtml(q.doc, { tap: true }) + '</div>' +
+        '<div class="p-zb" id="pBox">' + q.doc.zones.map(function (z, k) {
+          return '<button class="p-btn c' + k + '" type="button" data-k="' + k + '">' + labHtml(k) + '<span>' + esc(z.name) + '</span></button>';
+        }).join('') + '</div>';
+    } else if (q.type === 'order') {
+      body = '<div class="p-items" id="pBox">' + q.items.map(function (c, k) {
+        return '<button class="p-item" type="button" data-k="' + k + '">' + labHtml(k) + '<span>' + esc(c) + '</span><span class="ord" id="po' + k + '"></span></button>';
+      }).join('') + '</div><div class="p-row"><button class="btn ghost" type="button" id="pRe">↺ 重排</button><button class="btn" type="button" id="pSend" disabled>送出 ✓</button></div>';
+    } else {
+      var r = q.range, v = P.numv[q.seq] != null ? P.numv[q.seq] : r.min;
+      body = '<div class="p-num" id="pBox"><div class="p-val"><span id="pVal">' + fmtNum(v) + '</span><small>' + esc(r.unit) + '</small></div>' +
+        '<input type="range" id="pRange" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '" value="' + v + '">' +
+        '<div class="p-ends"><span>' + fmtNum(r.min) + '</span><span>' + fmtNum(r.max) + '</span></div>' +
+        '<div class="p-step"><button type="button" id="pMinus">－</button><button class="btn" type="button" id="pSend">送出 ✓</button><button type="button" id="pPlus">＋</button></div></div>';
     }
+    pMain('<div class="p-q" id="pq"><div class="p-qhead"><span class="rn">' + esc(q.roundName) + '</span><span>第 ' + q.num + '／' + q.total + ' 題</span><span class="t" id="pT"></span></div>' +
+      '<div class="p-bar"><i id="pBar"></i></div><div class="p-qtext">' + esc(q.text) + '</div>' + body + '<div class="p-status" id="pStatus"></div></div>');
+    bindPQuestion(q);
+  }
+  function canAnswer(q) { var a = P.ans[q.seq]; return !a && snow() >= q.openAt - 150 && snow() <= q.endsAt + 500; }
+  function bindPQuestion(q) {
+    if (q.type === 'choice' || q.type === 'spot') {
+      var pick = function (k) { if (!canAnswer(q)) return; sendAnswer(k); };
+      Array.prototype.forEach.call($('pBox').querySelectorAll('[data-k]'), function (b) { b.onclick = function () { pick(+this.getAttribute('data-k')); }; });
+      if ($('pDoc')) Array.prototype.forEach.call($('pDoc').querySelectorAll('[data-z]'), function (b) { b.onclick = function () { pick(+this.getAttribute('data-z')); }; });
+    } else if (q.type === 'order') {
+      var n = q.items.length;
+      if (!P.ord[q.seq]) P.ord[q.seq] = [];
+      var paint = function () {
+        var list = P.ord[q.seq];
+        for (var k = 0; k < n; k++) {
+          var i = list.indexOf(k), b = $('pBox').querySelector('[data-k="' + k + '"]');
+          b.classList.toggle('set', i >= 0); $('po' + k).textContent = i >= 0 ? (i + 1) : '';
+        }
+        $('pSend').disabled = list.length !== n || !!P.ans[q.seq];
+      };
+      Array.prototype.forEach.call($('pBox').querySelectorAll('[data-k]'), function (b) {
+        b.onclick = function () {
+          if (!canAnswer(q)) return;
+          var k = +this.getAttribute('data-k'), list = P.ord[q.seq];
+          if (list.indexOf(k) >= 0) return;
+          list.push(k);
+          if (list.length === n - 1) for (var j = 0; j < n; j++) if (list.indexOf(j) < 0) { list.push(j); break; }
+          paint();
+        };
+      });
+      $('pRe').onclick = function () { if (P.ans[q.seq]) return; P.ord[q.seq] = []; paint(); };
+      $('pSend').onclick = function () { if (!canAnswer(q) || P.ord[q.seq].length !== n) return; sendAnswer(P.ord[q.seq].slice()); };
+      paint();
+    } else {
+      var r = q.range, inp = $('pRange');
+      var setV = function (v) {
+        v = Math.max(r.min, Math.min(r.max, Math.round((v - r.min) / r.step) * r.step + r.min));
+        P.numv[q.seq] = v; inp.value = v; $('pVal').textContent = fmtNum(v);
+      };
+      inp.oninput = function () { if (P.ans[q.seq]) return; setV(parseFloat(inp.value)); };
+      $('pMinus').onclick = function () { if (P.ans[q.seq]) return; setV((P.numv[q.seq] != null ? P.numv[q.seq] : r.min) - r.step); };
+      $('pPlus').onclick = function () { if (P.ans[q.seq]) return; setV((P.numv[q.seq] != null ? P.numv[q.seq] : r.min) + r.step); };
+      $('pSend').onclick = function () { if (!canAnswer(q)) return; sendAnswer(P.numv[q.seq] != null ? P.numv[q.seq] : r.min); };
+    }
+  }
+  function paintLocked() {
+    var st = P.st;
+    if (!st || !st.q) return;
+    var q = st.q, a = P.ans[q.seq], box = $('pBox');
+    if (!box || !a) return;
+    box.classList.add('locked');
+    var doc = $('pDoc'); if (doc) doc.classList.add('locked');
+    if (q.type === 'choice' || q.type === 'spot') {
+      Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (b) { b.classList.toggle('picked', +b.getAttribute('data-k') === a.v); b.disabled = true; });
+      if (doc) Array.prototype.forEach.call(doc.querySelectorAll('[data-z]'), function (b) { b.classList.toggle('pick', +b.getAttribute('data-z') === a.v); b.disabled = true; });
+    } else if (q.type === 'order') {
+      for (var k = 0; k < q.items.length; k++) { var i = a.v.indexOf(k); var e = $('po' + k); if (e) e.textContent = i >= 0 ? i + 1 : ''; }
+      Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (b) { b.classList.add('set'); b.disabled = true; });
+      if ($('pSend')) $('pSend').disabled = true; if ($('pRe')) $('pRe').disabled = true;
+    } else {
+      if ($('pRange')) { $('pRange').value = a.v; $('pRange').disabled = true; }
+      if ($('pVal')) $('pVal').textContent = fmtNum(a.v);
+      ['pSend', 'pMinus', 'pPlus'].forEach(function (id) { if ($(id)) $(id).disabled = true; });
+    }
+  }
+  function setInputs(on) {
+    var box = $('pBox'); if (!box) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#pq button, #pq input'), function (b) { b.disabled = !on; });
+    if (on && $('pSend') && P.st.q.type === 'order') $('pSend').disabled = (P.ord[P.st.q.seq] || []).length !== P.st.q.items.length;
   }
   function playerTick() {
     var st = P.st;
     if (!st || st.phase !== 'question' || !$('pBar')) return;
-    var q = st.q, now = snow(), a = P.ans[q.seq];
-    var ready = $('pReady'), status = $('pStatus');
+    var q = st.q, now = snow(), a = P.ans[q.seq], status = $('pStatus');
     if (now < q.openAt) {
-      ready.classList.remove('hide');
-      $('pReadyN').textContent = Math.ceil((q.openAt - now) / 1000);
-      $('pT').textContent = q.secs;
-      for (var k = 0; k < 3; k++) $('pc' + k).disabled = true;
+      $('pT').textContent = '預備 ' + Math.ceil((q.openAt - now) / 1000);
+      $('pBar').style.width = '100%'; $('pBar').className = '';
+      status.textContent = '🔊 聽題目，等一下就能作答';
+      if (!a) setInputs(false);
+      P.wasReady = true;
     } else {
-      ready.classList.add('hide');
       var left = Math.max(0, q.endsAt - now), secs = Math.ceil(left / 1000);
       $('pBar').style.width = (left * 100 / (q.secs * 1000)).toFixed(2) + '%';
       $('pBar').className = secs <= 5 ? 'low' : '';
       $('pT').textContent = secs;
       if (!a) {
-        for (var j = 0; j < 3; j++) $('pc' + j).disabled = left <= 0;
-        status.textContent = left > 0 ? '👆 點一張你認為正確的牌' : '⌛ 時間到';
-      } else if (a.late) {
-        status.textContent = '⌛ 時間到，這題沒有收到你的答案';
-      } else if (a.ok) {
-        status.textContent = '📨 已作答（' + sec1(a.ms) + ' 秒），看大螢幕公布答案';
-      } else {
-        status.textContent = '⏳ 送出中…';
-      }
+        if (P.wasReady || P.inputsOff) { setInputs(left > 0); P.wasReady = false; P.inputsOff = left <= 0; }
+        status.textContent = left > 0 ? { choice: '👆 點一個你認為正確的答案', spot: '👆 點有問題的那一區（文件或下面的按鈕都可以）', order: '👆 依序點，排好按「送出」', number: '👆 拉桿或按＋－，選好按「送出」' }[q.type] : '⌛ 時間到';
+        if (left <= 0) setInputs(false);
+      } else if (a.late) status.textContent = '⌛ 時間到，這題沒有收到你的答案';
+      else if (a.ok) status.textContent = '📨 已送出（' + sec1(a.ms) + ' 秒），看大螢幕公布答案';
+      else status.textContent = '⏳ 送出中…';
     }
     P.raf = requestAnimationFrame(playerTick);
   }
@@ -1088,24 +1326,33 @@
     var st = P.st, q = st.q, rev = st.rev, you = P.you;
     if (!q || !rev) { pMsg('看大螢幕…'); return; }
     var mine = you.last && you.last.seq === rev.seq ? you.last : null;
-    var after = rev.after || { laws: [], whys: [] };
-    var res;
+    var res, ansHtml;
+    var gain = mine && mine.pts ? '<small>+' + pts(mine.pts) + ' 分</small>' : '';
     if (!mine) res = '<div class="p-res none">⌛ 這題沒有作答</div>';
-    else if (mine.c === rev.correct) res = '<div class="p-res ok">✅ 答對了！<small>' + sec1(mine.ms) + ' 秒</small></div>';
-    else res = '<div class="p-res ng">❌ 答錯了</div>';
-    var c = q.cards[rev.correct];
-    var ans = '<div class="p-ans"><div class="cap">正確答案</div><div class="nm">' + labHtml(rev.correct) + esc(c.name) + '</div>' +
-      '<div class="law">📜 ' + esc(after.laws[rev.correct] || '') + '</div></div>';
-    var why = (mine && mine.c !== rev.correct && after.whys[mine.c]) ? '<div class="p-why"><b>🧑‍🏫 督導提醒</b>' + esc(after.whys[mine.c]) + '</div>' : '';
-    var rank = '<div class="p-rank"><div class="big">目前第 ' + (you.rank || '-') + ' 名</div><div class="sm">共 ' + (you.of || 0) + ' 人・答對 ' + you.ok + ' 題・' + sec1(you.ms) + ' 秒</div></div>';
-    pMain('<div class="p-rv">' + res + ans + why + rank + '<div class="p-hint">' + (st.phase === 'board' ? '排行榜在大螢幕上' : '看大螢幕的重點講解') + '</div></div>');
+    else if (q.type === 'order') res = mine.full ? '<div class="p-res ok">✅ 全部排對！' + gain + '</div>' : mine.hit ? '<div class="p-res mid">🟡 排對 ' + mine.hit + ' 個' + gain + '</div>' : '<div class="p-res ng">❌ 沒有排對</div>';
+    else if (q.type === 'number') res = mine.full ? '<div class="p-res ok">🎯 猜中了！' + gain + '</div>' : mine.pts ? '<div class="p-res mid">🟡 差 ' + fmtNum(Math.abs(mine.v - rev.answer)) + ' ' + esc(q.range.unit) + gain + '</div>' : '<div class="p-res ng">❌ 差太多了</div>';
+    else res = mine.full ? '<div class="p-res ok">✅ 答對了！' + gain + '</div>' : '<div class="p-res ng">❌ 答錯了</div>';
+    if (q.type === 'choice') {
+      ansHtml = '<div class="nm">' + labHtml(rev.answer) + esc(q.choices[rev.answer]) + '</div>' + (mine && !mine.full ? '<div class="mine">你選的是「' + LABELS[mine.v] + '」</div>' : '');
+    } else if (q.type === 'spot') {
+      ansHtml = '<div class="nm">' + labHtml(rev.answer) + esc(q.doc.zones[rev.answer].name) + ' 這一區有問題</div>' + (mine && !mine.full ? '<div class="mine">你選的是「' + LABELS[mine.v] + '」</div>' : '');
+    } else if (q.type === 'order') {
+      ansHtml = '<ol>' + rev.answer.map(function (di) { return '<li>' + esc(q.items[di]) + '</li>'; }).join('') + '</ol>';
+    } else {
+      ansHtml = '<div class="nm">' + fmtNum(rev.answer) + ' ' + esc(q.range.unit) + '</div>' + (mine ? '<div class="mine">你猜 ' + fmtNum(mine.v) + ' ' + esc(q.range.unit) + '</div>' : '');
+    }
+    var after = rev.after || {};
+    var rank = '<div class="p-rank"><div class="big">目前第 ' + (you.rank || '-') + ' 名 ' + (st.phase === 'board' ? delta(you.d) : '') + '</div><div class="sm">共 ' + (you.of || 0) + ' 人・總分 ' + pts(you.pts) + ' 分</div></div>';
+    var hint = st.phase === 'board' ? (st.boardTitle ? '🏆 ' + esc(st.boardTitle) + '，排行榜在大螢幕上' : '🏆 排行榜在大螢幕上') : '👀 看大螢幕的講解';
+    pMain('<div class="p-rv">' + res + '<div class="p-ans"><div class="cap">正確答案</div>' + ansHtml + '</div>' +
+      '<div class="p-key"><b>🔑 重點</b> ' + esc(after.key) + '<div class="law">📜 ' + esc(after.law) + '</div></div>' + rank + '<div class="p-hint">' + hint + '</div></div>');
   }
   function renderPFinal() {
     var st = P.st, you = P.you, b = st.board || [];
     var medal = you.rank === 1 ? '🥇' : you.rank === 2 ? '🥈' : you.rank === 3 ? '🥉' : '🏆';
-    var top = b.slice(0, 3).map(function (r) { return (r.rank === 1 ? '🥇 ' : r.rank === 2 ? '🥈 ' : '🥉 ') + esc(r.name) + '（' + r.ok + ' 題）'; }).join('<br>');
+    var top = b.slice(0, 3).map(function (r) { return (r.rank === 1 ? '🥇 ' : r.rank === 2 ? '🥈 ' : '🥉 ') + esc(r.name) + '（' + pts(r.pts) + ' 分）'; }).join('<br>');
     pMain('<div class="p-center p-final"><div class="medal">' + medal + '</div><div class="big">第 ' + (you.rank || '-') + ' 名</div>' +
-      '<div class="p-msg">共 ' + (you.of || 0) + ' 人・答對 ' + you.ok + ' 題・' + sec1(you.ms) + ' 秒</div>' +
+      '<div class="p-msg">共 ' + (you.of || 0) + ' 人・總分 ' + pts(you.pts) + ' 分・全對 ' + (you.ok || 0) + ' 題</div>' +
       (top ? '<div class="top3">' + top + '</div>' : '') + '<div class="p-msg">謝謝參加，辛苦了！</div></div>');
   }
 
@@ -1120,7 +1367,6 @@
     return { inLine: / Line\//i.test(ua), mobile: /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) };
   }
   function gAllows() { return G.state === 'off' || G.state === 'friend' || G.state === 'error'; }
-  function within(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
   function gLoadSdk() {
     var t = window.__LAIFU_TEST;
     if (t && t.liff) return Promise.resolve(t.liff);
@@ -1218,7 +1464,7 @@
           '<button class="lnk" id="gLogin" type="button">在這個瀏覽器登入 LINE</button>';
       } else {
         h = '<div class="qrw">' + qrSvg('https://liff.line.me/' + CFG.liffId + '?room=' + P.code) + '</div>' +
-          '<div class="hint">請用手機 LINE 掃這個 QR code，在手機上搶答。</div>';
+          '<div class="hint">請用手機 LINE 掃這個 QR code，在手機上作答。</div>';
       }
     }
     if (G.note) h += '<div class="note">' + G.note + '</div>';
@@ -1233,12 +1479,11 @@
       setTimeout(function () { gRecheck(true); }, 600);
     });
   });
+  window.addEventListener('resize', function () { if (MODE === 'host' && H.st && (H.st.phase === 'question' || H.st.phase === 'reveal')) fitAll(); });
 
   // ---------------- 開始
-  window.__QL = { H: H, P: P, G: G, DATA: DATA, clock: clock, CFG: CFG };
-  if (!DATA || !DATA.stages) {
-    document.body.innerHTML = '<p style="padding:2em;color:#fff">題目沒有載到，請重新整理。</p>';
-  } else if (MODE === 'host') hostStart();
+  window.__QL = { H: H, P: P, G: G, AU: AU, clock: clock, CFG: CFG, data: function () { return DATA; } };
+  if (MODE === 'host') hostStart();
   else playerStart();
 })();
 </script>

@@ -1,8 +1,8 @@
 /assets_art/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 
 /assets_audio/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 
 /assets_voice/*
   Cache-Control: public, max-age=31536000, immutable
