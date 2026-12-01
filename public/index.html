@@ -491,7 +491,9 @@ html.fs-lg body.player{font-size:18.5px}
     }
     return AU.cache[url];
   }
-  function vurl(f) { return f ? 'assets_voice/' + f : null; }
+  // 語音有一年快取（_headers）：同檔名重錄（--redo）後要把版本改成當天日期，看過的瀏覽器才會抓新檔
+  var VOICE_REV = '20261201';
+  function vurl(f) { return f ? 'assets_voice/' + f + '?r=' + VOICE_REV : null; }
   function talk(on) { AU.talking = on; var l = document.querySelector('#hMain .laifu'); if (l) l.classList.toggle('talk', on); }
   function stopVoice() { AU.voiceSeq++; if (AU.voiceSrc) { try { AU.voiceSrc.stop(); } catch (e) {} AU.voiceSrc = null; } duck(false); talk(false); }
   function duck(on) { if (AU.bgmGain && AU.ctx) AU.bgmGain.gain.setTargetAtTime(on ? 0.05 : 0.2, AU.ctx.currentTime, 0.15); }
